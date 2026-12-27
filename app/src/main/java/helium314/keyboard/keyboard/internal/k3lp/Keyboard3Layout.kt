@@ -51,8 +51,8 @@ sealed interface Keyboard3ParseResult {
  * Adapter between the k3lp parser (Keyboard3, Unicode UTS #35 part 7) and this app.
  *
  * Deliberately knows nothing about rendering: it only compiles a Keyboard3 file and flattens the touch
- * layers into rows of plain keys. k3lp is still beta and currently only used by the debug layout
- * sandbox and the unit tests, see `app/build.gradle.kts`.
+ * layers into rows of plain keys. Not wired into the keyboard yet, the debug layout sandbox and the
+ * unit tests are the current consumers.
  */
 object Keyboard3LayoutParser {
 

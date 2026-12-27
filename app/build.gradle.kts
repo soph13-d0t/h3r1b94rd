@@ -136,13 +136,11 @@ dependencies {
     implementation("sh.calvin.reorderable:reorderable:3.1.0") // for easier re-ordering
     implementation("com.github.skydoves:colorpicker-compose:1.1.3") // for user-defined colors, newer requires minSdk 23
 
-    // Keyboard3 layout parsing (k3lp, still beta and only published as a JVM artifact).
-    // The parser in main compiles against it, but only unit tests and the debugNoMinify layout
-    // sandbox ship it, so shipping builds stay free of the additional ~2 MB and of the JVM-only
-    // XML tooling that k3lp pulls in transitively.
-    compileOnly("org.k3lp:k3lp-core:0.1.0")
-    testImplementation("org.k3lp:k3lp-core:0.1.0")
-    "debugNoMinifyImplementation"("org.k3lp:k3lp-core:0.1.0")
+    // Keyboard3 layout parsing (k3lp). k3lp is beta and only published as a JVM artifact, but it is
+    // plain common Kotlin with its own XML parser, so the JVM variant runs on Android as well.
+    // Adds ~2.6 MB (k3lp, kudzu, xmlutil, kotlinx-io); the only JVM-only code it references
+    // (java.nio.file in kotlinx-io) is never loaded because we only parse in-memory strings.
+    implementation("org.k3lp:k3lp-core:0.1.0")
 
     // test
     testImplementation(kotlin("test"))

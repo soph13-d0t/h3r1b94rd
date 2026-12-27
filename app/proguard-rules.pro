@@ -12,6 +12,3 @@
 # after upgrading to gradle 8, stack traces contain "unknown source"
 -keepattributes SourceFile,LineNumberTable
 -dontobfuscate
-
-# k3lp is compileOnly in shipping builds: only the debugNoMinify layout sandbox ships it at runtime
--dontwarn org.k3lp.**
