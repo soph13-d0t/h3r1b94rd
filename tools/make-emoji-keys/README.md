@@ -8,7 +8,7 @@ Basically data is generated in three steps:
 
 ### Generate emoji-categories.xml
 
-A gradle task called 'makeEmoji' builds and runs this tool to generate android resource file which. Path to HeliBoard's res directory is automatically set so the file is ready to be bundled at build.
+A gradle task called 'makeEmoji' builds and runs this tool to generate android resource file which. Path to h3r1b94rd's res directory is automatically set so the file is ready to be bundled at build.
 
 ### Update to latest emoji version
 

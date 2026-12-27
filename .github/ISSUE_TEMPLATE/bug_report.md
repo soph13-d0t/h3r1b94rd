@@ -4,7 +4,7 @@ about: Create a report to help us improve
 labels: bug
 ---
 
-Please see the appropriate readme section for issue reporting guidelines: https://github.com/HeliBorg/HeliBoard?tab=readme-ov-file#reporting-issues
+Please see the appropriate readme section for issue reporting guidelines: https://github.com/soph13-d0t/h3r1b94rd#reporting-issues
 tl;dr:
 * search for duplicates, also in closed issues
 * a single issue per topic

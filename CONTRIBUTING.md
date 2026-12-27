@@ -1,6 +1,10 @@
 # NOTICE
 
-**Currently it's not possible to open PRs. This is because I want to deal with existing PRs before migrating to Codeberg (https://github.com/HeliBorg/HeliBoard/issues/378), and this doesn't work for me while new PRs are coming in.**
+**This repository is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard).**
+The contribution process below describes the upstream project. For this fork, please use
+[its issue tracker](https://github.com/soph13-d0t/h3r1b94rd/issues) and open pull requests against `main`.
+
+**Upstream note: currently it's not possible to open PRs in the upstream project. This is because I want to deal with existing PRs before migrating to Codeberg (https://github.com/HeliBorg/HeliBoard/issues/378), and this doesn't work for me while new PRs are coming in.**
 Will re-open probably in (late) October or November.
 
 # Getting Started
