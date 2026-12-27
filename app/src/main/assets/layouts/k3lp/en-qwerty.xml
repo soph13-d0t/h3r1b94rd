@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Minimal, self-contained Keyboard3 (Unicode UTS #35 part 7) layout.
+  Used by the k3lp parser unit test and by the debug-only layout sandbox, it deliberately
+  imports nothing so that it compiles without the CLDR keyboard files.
+-->
+<keyboard3 xmlns="https://schemas.unicode.org/cldr/48/keyboard3" locale="en" conformsTo="48">
+    <version number="0.1.0" />
+    <info name="h3r1b94rd sandbox QWERTY" layout="QWERTY" />
+
+    <keys>
+        <key id="base-to-shift" layerId="shift" width="1.5" />
+        <key id="shift-to-base" layerId="base" width="1.5" />
+        <key id="bksp" output="@k3:action/backspace" />
+        <key id="enter" output="@k3:action/enter" width="1.5" />
+        <key id="space" output="\u{20}" stretch="true" />
+        <key id="gap-15" gap="true" width="1.5" />
+        <key id="comma" output="," />
+        <key id="period" output="." />
+        <key id="eacute" output="é" />
+        <key id="edieresis" output="ë" />
+        <key id="a" output="a" />
+        <key id="b" output="b" />
+        <key id="c" output="c" />
+        <key id="d" output="d" />
+        <key id="e" output="e" longPressKeyIds="eacute edieresis" />
+        <key id="f" output="f" />
+        <key id="g" output="g" />
+        <key id="h" output="h" />
+        <key id="i" output="i" />
+        <key id="j" output="j" />
+        <key id="k" output="k" />
+        <key id="l" output="l" />
+        <key id="m" output="m" />
+        <key id="n" output="n" />
+        <key id="o" output="o" />
+        <key id="p" output="p" />
+        <key id="q" output="q" />
+        <key id="r" output="r" />
+        <key id="s" output="s" />
+        <key id="t" output="t" />
+        <key id="u" output="u" />
+        <key id="v" output="v" />
+        <key id="w" output="w" />
+        <key id="x" output="x" />
+        <key id="y" output="y" />
+        <key id="z" output="z" />
+        <key id="A" output="A" />
+        <key id="B" output="B" />
+        <key id="C" output="C" />
+        <key id="D" output="D" />
+        <key id="E" output="E" />
+        <key id="F" output="F" />
+        <key id="G" output="G" />
+        <key id="H" output="H" />
+        <key id="I" output="I" />
+        <key id="J" output="J" />
+        <key id="K" output="K" />
+        <key id="L" output="L" />
+        <key id="M" output="M" />
+        <key id="N" output="N" />
+        <key id="O" output="O" />
+        <key id="P" output="P" />
+        <key id="Q" output="Q" />
+        <key id="R" output="R" />
+        <key id="S" output="S" />
+        <key id="T" output="T" />
+        <key id="U" output="U" />
+        <key id="V" output="V" />
+        <key id="W" output="W" />
+        <key id="X" output="X" />
+        <key id="Y" output="Y" />
+        <key id="Z" output="Z" />
+    </keys>
+
+    <layers formId="touch">
+        <layer id="base">
+            <row keys="q w e r t y u i o p" />
+            <row keys="a s d f g h j k l" />
+            <row keys="base-to-shift z x c v b n m bksp" />
+            <row keys="gap-15 comma space period enter" />
+        </layer>
+
+        <layer id="shift">
+            <row keys="Q W E R T Y U I O P" />
+            <row keys="A S D F G H J K L" />
+            <row keys="shift-to-base Z X C V B N M bksp" />
+            <row keys="gap-15 comma space period enter" />
+        </layer>
+    </layers>
+</keyboard3>

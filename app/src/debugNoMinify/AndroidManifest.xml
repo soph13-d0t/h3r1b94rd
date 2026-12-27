@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- debug-only Keyboard3 (k3lp) layout sandbox, see K3lpSandboxActivity -->
+        <activity
+            android:name="helium314.keyboard.devtools.K3lpSandboxActivity"
+            android:exported="true"
+            android:label="k3lp sandbox"
+            android:theme="@android:style/Theme.DeviceDefault.Light">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
