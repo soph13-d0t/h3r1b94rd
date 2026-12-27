@@ -44,6 +44,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
+// the error toast is raised from a coroutine, where no composition (and thus no stringResource) is available
+@Suppress("LocalContextGetResourceValueCall")
 @Composable
 fun LayoutEditDialog(
     onDismissRequest: () -> Unit,

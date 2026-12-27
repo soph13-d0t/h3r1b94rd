@@ -111,15 +111,15 @@ fun createAboutSettings(context: Context) = listOf(
     },
     Setting(context, SettingsWithoutKey.HIDDEN_FEATURES, R.string.hidden_features_title, R.string.hidden_features_summary) {
         val ctx = LocalContext.current
+        val link = ("<a href=\"https://developer.android.com/reference/android/content/Context#createDeviceProtectedStorageContext()\">"
+                + stringResource(R.string.hidden_features_text) + "</a>")
+        val message = stringResource(R.string.hidden_features_message, link)
         Preference(
             name = it.title,
             description = it.description,
             onClick = {
                 // Compose dialogs are in a rather sad state. They don't understand HTML, and don't scroll without customization.
                 // this should be re-done in compose, but... bah
-                val link = ("<a href=\"https://developer.android.com/reference/android/content/Context#createDeviceProtectedStorageContext()\">"
-                        + ctx.getString(R.string.hidden_features_text) + "</a>")
-                val message = ctx.getString(R.string.hidden_features_message, link)
                 val dialogMessage = SpannableStringUtils.fromHtml(message)
                 val builder = AlertDialog.Builder(ctx)
                     .setIcon(R.drawable.ic_settings_about_hidden_features)
@@ -191,6 +191,7 @@ fun createAboutSettings(context: Context) = listOf(
                 }
             }
         }
+        val imeName = stringResource(R.string.english_ime_name)
         Preference(
             name = setting.title,
             description = setting.description,
@@ -200,8 +201,7 @@ fun createAboutSettings(context: Context) = listOf(
                     .setAction(Intent.ACTION_CREATE_DOCUMENT)
                     .putExtra(
                         Intent.EXTRA_TITLE,
-                        ctx.getString(R.string.english_ime_name)
-                            .replace(" ", "_") + "_log_$date.txt"
+                        imeName.replace(" ", "_") + "_log_$date.txt"
                     )
                 launcher.launch(intent)
             },

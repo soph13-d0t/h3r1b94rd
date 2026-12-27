@@ -55,6 +55,7 @@ import helium314.keyboard.latin.utils.IntentUtils
 fun BackupRestorePreference(setting: Setting) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val ctx = LocalContext.current
+    val imeName = stringResource(R.string.english_ime_name)
     var error: String? by rememberSaveable { mutableStateOf(null) }
     val backupLauncher = backupLauncher { error = it }
     val restoreLauncher = restoreLauncher { error = it }
@@ -78,8 +79,7 @@ fun BackupRestorePreference(setting: Setting) {
                     .setAction(Intent.ACTION_CREATE_DOCUMENT)
                     .putExtra(
                         Intent.EXTRA_TITLE,
-                        ctx.getString(R.string.english_ime_name)
-                            .replace(" ", "_") + "_backup_$currentDate.zip"
+                        imeName.replace(" ", "_") + "_backup_$currentDate.zip"
                     )
                 backupLauncher.launch(intent)
             }
@@ -166,6 +166,7 @@ private fun backupLauncher(onError: (String) -> Unit): ManagedActivityResultLaun
 @Composable
 private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLauncher<Intent, ActivityResult> {
     val ctx = LocalContext.current
+    val restoredText = stringResource(R.string.backup_restored)
     return filePicker { uri ->
         val wait = CountDownLatch(1)
         ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute {
@@ -228,7 +229,7 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                 deviceProtectedFilesDir2.deleteRecursively()
                 if (Looper.myLooper() == null)
                     Looper.prepare()
-                Toast.makeText(ctx, ctx.getString(R.string.backup_restored), Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, restoredText, Toast.LENGTH_LONG).show()
             } catch (t: Throwable) {
                 filesDir.deleteRecursively()
                 filesDir2.renameTo(filesDir)

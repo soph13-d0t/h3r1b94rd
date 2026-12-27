@@ -12,3 +12,7 @@
 # after upgrading to gradle 8, stack traces contain "unknown source"
 -keepattributes SourceFile,LineNumberTable
 -dontobfuscate
+
+# androidx.window references OEM extension and sidecar APIs that are not part of the Android SDK
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**

@@ -8,10 +8,11 @@ plugins {
 
 android {
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "h3r1b94rd.keyboard"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 37
         versionCode = 4301
         versionName = "4.3-beta2"
@@ -83,7 +84,7 @@ android {
             path = File("src/main/jni/Android.mk")
         }
     }
-    ndkVersion = "28.2.13676358"
+    ndkVersion = "30.0.16248370"
 
     packaging {
         jniLibs {
@@ -113,11 +114,17 @@ android {
     lint {
         abortOnError = true
     }
+
+    androidComponents {
+        beforeVariants(selector().withBuildType("runTests")) { variantBuilder ->
+            (variantBuilder as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = true
+        }
+    }
 }
 
 dependencies {
     // androidx
-    implementation("androidx.core:core-ktx:1.17.0") // 1.18.0 requires minSdk 23
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("androidx.autofill:autofill:1.3.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
@@ -127,14 +134,14 @@ dependencies {
 
     // compose
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation(platform("androidx.compose:compose-bom:2025.11.01")) // newer requires minSdk 23
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
     "debugNoMinifyImplementation"("androidx.compose.ui:ui-tooling")
-    implementation("androidx.navigation:navigation-compose:2.9.8")
+    implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("sh.calvin.reorderable:reorderable:3.1.0") // for easier re-ordering
-    implementation("com.github.skydoves:colorpicker-compose:1.1.3") // for user-defined colors, newer requires minSdk 23
+    implementation("com.github.skydoves:colorpicker-compose:1.3.0") // for user-defined colors
 
     // Keyboard3 layout parsing (k3lp). k3lp is beta and only published as a JVM artifact, but it is
     // plain common Kotlin with its own XML parser, so the JVM variant runs on Android as well.
@@ -145,9 +152,7 @@ dependencies {
     // test
     testImplementation(kotlin("test"))
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit")
     testImplementation("org.mockito:mockito-core:5.25.0")
     testImplementation("org.robolectric:robolectric:4.18.1")
-    testImplementation("androidx.test:runner:1.7.0")
     testImplementation("androidx.test:core:1.7.0")
 }
