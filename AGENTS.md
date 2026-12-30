@@ -39,3 +39,36 @@ declared in `app/build.gradle.kts` (`ndkVersion`) and installs with
   It is launched from `settings/dialogs/LayoutEditDialog.kt`, which also keeps the plain JSON editor.
 * Round-trip guarantee: keys the editor does not understand keep their raw JSON node
   (`VisualKey.rawNode`), so editing one key never rewrites untouched selectors.
+
+## Clipboard
+
+* `latin/ClipboardHistoryManager.kt` owns the history + clipboard suggestion view; `database/ClipboardDao.kt`
+  keeps an in-memory `cache` and mirrors it to SQLite.
+* Pinned clips (`isPinned`) are protected from `clearHistory()`, size based cleanup and swipe-to-delete.
+  Removal APIs take clip ids (`removeEntryById`, `deleteClipById`), not list positions, because the
+  display list is grouped into pinned/recent sections (`keyboard/clipboard/ClipboardAdapter.kt`,
+  `buildClipboardDisplayItems`).
+* Pin management mode (`KeyCode.CLIPBOARD_PIN_MODE`, toolbar key `PIN_CLIPBOARD`) is rendered by the
+  `clipboard_pin_mode_bar` in `layout/strip_container.xml`; taps toggle pins instead of pasting.
+* Clips the source app marks sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`) and clips copied while a
+  password field is focused are never stored in the history.
+
+## Long-press popup settings
+
+* `settings/LongPressPopupSettings.kt` holds the preset/custom orders, the subtype-vs-global resolution
+  (`resolveGlobalPopupOrderState`, `resolveLayoutPopupOrderState`) and the preview builder
+  (`buildLongPressPreview`, uses the real parser, does not touch preferences).
+* `settings/LongPressPopupPreference.kt` is the Compose UI for both the global screen and the per-layout
+  subtype screen (`LongPressPopupScope.GLOBAL` / `.LAYOUT`).
+* `KeyboardBuilder.setupParams()` reads popup order, hint order, more-keys and secondary locales from the
+  built subtype, not from `Settings.getValues()`, so a keyboard can be built for a subtype that is not the
+  active one (previews).
+
+## Environment notes
+
+* Gradle needs a JDK with `javac`. The system JDK at `/usr/lib/jvm/java-21-openjdk-amd64` has no compiler,
+  which surfaces as `Toolchain installation ... does not provide the required capabilities: [JAVA_COMPILER]`.
+  Export `JAVA_HOME=/home/openhands/jdk21` before running Gradle.
+* `CharacterIteratorTest.firstGraphemeFails/lastGraphemeFails`, `StringUtilsTest.detectEmojiAtStartFails`
+  and `InputLogicTest.insertLetterIntoWordHangulFails` fail in this image because of the ICU data available
+  to Robolectric. They fail on unmodified `main` as well, so they are not regressions.
