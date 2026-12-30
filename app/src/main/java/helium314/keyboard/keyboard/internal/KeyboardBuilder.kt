@@ -23,6 +23,11 @@ import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.getMoreKeys
+import helium314.keyboard.latin.utils.getPopupKeyHintOrder
+import helium314.keyboard.latin.utils.getPopupKeyOrder
+import helium314.keyboard.latin.utils.getSecondaryLocales
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.sumOf
 import org.xmlpull.v1.XmlPullParser
 
@@ -66,14 +71,20 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
 
     private fun setupParams() {
         val sv = Settings.getValues()
+        val subtype = mParams.mId.subtype.rawSubtype
+        val prefs = mContext.prefs()
         mParams.mAllowRedundantPopupKeys = !sv.mRemoveRedundantPopups
         mParams.mProximityCharsCorrectionEnabled = mParams.mId.element == KeyboardElement.ALPHABET
                 || (mParams.mId.element.isAlphabet && !mParams.mId.subtype.hasExtraValue(Constants.Subtype.ExtraValue.NO_SHIFT_PROXIMITY_CORRECTION))
 
-        LocaleKeyboardInfos.addLocaleKeyTextsToParams(mContext, mParams, sv.mShowMorePopupKeys)
-        mParams.mPopupKeyOrder.addAll(sv.mPopupKeyOrder)
+        // take these from the built subtype instead of the global settings values, so a keyboard can be
+        // built for a subtype that is not the current one (previews) without leaking the global order
+        mParams.mSecondaryLocales = getSecondaryLocales(subtype.extraValue)
+        val popupKeyOrder = getPopupKeyOrder(subtype, prefs)
+        LocaleKeyboardInfos.addLocaleKeyTextsToParams(mContext, mParams, getMoreKeys(subtype, prefs, sv.mShowMorePopupKeys))
+        mParams.mPopupKeyOrder.addAll(popupKeyOrder)
         // add label source only if popup key type enabled
-        sv.mPopupKeyHintOrder.forEach { if (it in sv.mPopupKeyOrder) mParams.mPopupKeyHintOrder.add(it) }
+        getPopupKeyHintOrder(subtype, prefs).forEach { if (it in popupKeyOrder) mParams.mPopupKeyHintOrder.add(it) }
     }
 
     // todo: remnant of old parser, replace it if reasonably simple

@@ -18,18 +18,25 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
 ) : RecyclerView(context, attrs, defStyleAttr) {
 
     var placeholderView: View? = null
-    val historyManager: ClipboardHistoryManager? get() = (adapter as? ClipboardAdapter?)?.clipboardHistoryManager
+    private val clipboardAdapter: ClipboardAdapter? get() = adapter as? ClipboardAdapter
+    val historyManager: ClipboardHistoryManager? get() = clipboardAdapter?.clipboardHistoryManager
+
     @Suppress("unused")
     private val touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
         override fun onMove(recyclerView: RecyclerView, viewHolder: ViewHolder, target: ViewHolder) = false
         override fun getSwipeDirs(recyclerView: RecyclerView, viewHolder: ViewHolder): Int {
-            if (historyManager?.canRemove(viewHolder.absoluteAdapterPosition) == false)
+            val currentAdapter = clipboardAdapter ?: return 0
+            if (currentAdapter.isPinMode || viewHolder !is ClipboardAdapter.EntryViewHolder)
+                return 0 // block swipe for section headers and while managing pins
+            val entry = currentAdapter.getEntryAt(viewHolder.absoluteAdapterPosition) ?: return 0
+            if (historyManager?.canRemoveById(entry.id) == false)
                 return 0 // block swipe for pinned items
             return super.getSwipeDirs(recyclerView, viewHolder)
         }
         override fun onSwiped(viewHolder: ViewHolder, dir: Int) {
-            historyManager?.removeEntry(viewHolder.absoluteAdapterPosition)
-            adapter?.notifyItemRemoved(viewHolder.absoluteAdapterPosition)
+            val currentAdapter = clipboardAdapter ?: return
+            val entry = currentAdapter.getEntryAt(viewHolder.absoluteAdapterPosition) ?: return
+            if (historyManager?.removeEntryById(entry.id) == true) currentAdapter.refreshItems()
         }
     }).attachToRecyclerView(this)
 

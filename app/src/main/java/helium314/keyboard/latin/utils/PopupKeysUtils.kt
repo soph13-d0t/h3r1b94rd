@@ -10,10 +10,10 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.PopupSet
 import helium314.keyboard.latin.common.Constants.Separators
 
 const val POPUP_KEYS_NUMBER = "number"
-private const val POPUP_KEYS_LANGUAGE_PRIORITY = "language_priority"
+internal const val POPUP_KEYS_LANGUAGE_PRIORITY = "language_priority"
 const val POPUP_KEYS_LAYOUT = "layout"
-private const val POPUP_KEYS_SYMBOLS = "symbols"
-private const val POPUP_KEYS_LANGUAGE = "language"
+internal const val POPUP_KEYS_SYMBOLS = "symbols"
+internal const val POPUP_KEYS_LANGUAGE = "language"
 const val POPUP_KEYS_LABEL_DEFAULT = POPUP_KEYS_NUMBER + Separators.KV + true + Separators.ENTRY + POPUP_KEYS_LANGUAGE_PRIORITY +
         Separators.KV + false + Separators.ENTRY + POPUP_KEYS_LAYOUT + Separators.KV + true + Separators.ENTRY +
         POPUP_KEYS_SYMBOLS + Separators.KV + true + Separators.ENTRY + POPUP_KEYS_LANGUAGE + Separators.KV + false
@@ -111,6 +111,26 @@ fun getEnabledPopupKeys(string: String): List<String> {
         val split = it.split(Separators.KV)
         if (split.last() == "true") split.first() else null
     }
+}
+
+/** True when the label consists of letters (plus combining marks), e.g. not a digit or symbol. */
+fun isLetterKeyLabel(text: String?): Boolean {
+    if (text.isNullOrBlank()) return false
+    var hasLetter = false
+    var i = 0
+    while (i < text.length) {
+        val cp = text.codePointAt(i)
+        i += Character.charCount(cp)
+        when {
+            Character.isLetter(cp) -> hasLetter = true
+            Character.getType(cp) == Character.NON_SPACING_MARK.toInt() ||
+                Character.getType(cp) == Character.COMBINING_SPACING_MARK.toInt() ||
+                Character.getType(cp) == Character.ENCLOSING_MARK.toInt() -> Unit
+            cp == 0x200C || cp == 0x200D || cp == 0x200E || cp == 0x200F -> Unit
+            else -> return false
+        }
+    }
+    return hasLetter
 }
 
 // keep old label / icon, or switch to first found label or icon

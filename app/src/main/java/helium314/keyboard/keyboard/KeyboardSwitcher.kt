@@ -101,8 +101,23 @@ class KeyboardSwitcher private constructor() {
     val stripContainer get() = inputView?.stripContainer
     val emojiTabStrip get() = inputView?.emojiTabStrip
     val clipboardStrip get() = inputView?.mainKeyboardFrame?.stripContainer?.clipboardStrip
+    val clipboardPinModeBar get() = inputView?.mainKeyboardFrame?.stripContainer?.clipboardPinModeBar
     val isShowingEmojiPalettes get() = emojiPalettes?.isShown == true
     val isShowingClipboardHistory get() = clipboardHistory?.isShown == true
+
+    fun toggleClipboardPinMode() {
+        if (isShowingClipboardHistory) clipboardHistory?.togglePinMode()
+    }
+
+    fun setClipboardPinModeBarVisible(visible: Boolean) {
+        val inputView = inputView ?: return
+        val stripContainer = inputView.mainKeyboardFrame.stripContainer
+        stripContainer.clipboardPinModeBar.isVisible = visible
+        if (isShowingClipboardHistory) {
+            stripContainer.clipboardStripScrollView.isGone = visible
+            stripContainer.root.isVisible = true
+        }
+    }
     val isShowingPopupKeysPanel get () = !isShowingEmojiPalettes && !isShowingClipboardHistory && mainKeyboardView?.isShowingPopupKeysPanel == true
     val visibleKeyboardView get() = when {
         isShowingEmojiPalettes -> inputView?.emojiPalettesView
@@ -314,6 +329,7 @@ class KeyboardSwitcher private constructor() {
         emojiPalettes?.stopEmojiPalettes()
         inputView.emojiTabStrip.isGone = true
         inputView.clipboardStripScrollView.isGone = true
+        inputView.clipboardPinModeBar.isGone = true
         inputView.suggestionStripView.isVisible = latinIME.hasSuggestionStripView()
         clipboardHistory?.isGone = true
         clipboardHistory?.stopClipboardHistory()
@@ -567,6 +583,7 @@ class KeyboardSwitcher private constructor() {
             inputView.suggestionStripView.isGone = true
             inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
             inputView.clipboardStripScrollView.isGone = true
+            inputView.clipboardPinModeBar.isGone = true
             inputView.emojiTabStrip.isGone = false
             clipboardHistory?.isGone = true
             inputView.emojiPalettesView.startEmojiPalettes(
@@ -589,6 +606,7 @@ class KeyboardSwitcher private constructor() {
             inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
             inputView.clipboardStripScrollView.post { inputView.clipboardStripScrollView.fullScroll(HorizontalScrollView.FOCUS_RIGHT) }
             inputView.clipboardStripScrollView.isGone = false
+            inputView.clipboardPinModeBar.isGone = true
             emojiPalettes?.isGone = true
             inputView.clipboardHistoryView.startClipboardHistory(
                 latinIME.clipboardHistoryManager, inputView.keyboardView.keyVisualAttribute,
@@ -712,6 +730,7 @@ class KeyboardSwitcher private constructor() {
         private val InputViewBinding.keyboardView get() = mainKeyboardFrame.keyboardView
         private val InputViewBinding.emojiTabStrip get() = mainKeyboardFrame.stripContainer.emojiTabStrip
         private val InputViewBinding.clipboardStripScrollView get() = mainKeyboardFrame.stripContainer.clipboardStripScrollView
+        private val InputViewBinding.clipboardPinModeBar get() = mainKeyboardFrame.stripContainer.clipboardPinModeBar
         private val InputViewBinding.suggestionStripView get() = mainKeyboardFrame.stripContainer.suggestionStripView
         private val InputViewBinding.stripContainer get() = mainKeyboardFrame.stripContainer.root
     }
