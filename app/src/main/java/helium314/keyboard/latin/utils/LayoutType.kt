@@ -17,7 +17,9 @@ enum class LayoutType {
             val map = EnumMap<LayoutType, String>(LayoutType::class.java)
             string?.split(Separators.ENTRY)?.forEach {
                 val s = it.split(Separators.KV)
-                runCatching { map[LayoutType.valueOf(s[0])] = s[1] }
+                try {
+                    map[LayoutType.valueOf(s[0])] = s[1]
+                } catch (_: Exception) { /* skip malformed entry */ }
             }
             return map
         }

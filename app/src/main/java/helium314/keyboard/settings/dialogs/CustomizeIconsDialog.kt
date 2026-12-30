@@ -77,13 +77,13 @@ fun CustomizeIconsDialog(
         }
     }
     fun resetIcon(iconName: String) {
-        runCatching {
+        try {
             val icons2 = customIconNames.toMutableMap()
             icons2.remove(iconName)
             if (icons2.isEmpty()) prefs.edit { remove(prefKey) }
             else prefs.edit { putString(prefKey, Json.encodeToString(icons2)) }
             KeyboardIconsSet.instance.loadIcons(ctx)
-        }
+        } catch (_: Exception) { /* keep the old icons if they cannot be updated */ }
         reloadItem(iconName)
     }
 
@@ -130,11 +130,14 @@ fun CustomizeIconsDialog(
         ThreeButtonAlertDialog(
             onDismissRequest = { showIconDialog = null },
             onConfirmed = {
-                runCatching {
-                    val newIcons = customIconNames.toMutableMap()
-                    newIcons[iconName] = selectedIcon?.let { ctx.resources.getResourceEntryName(it) } ?: return@runCatching
-                    prefs.edit { putString(prefKey, Json.encodeToString(newIcons)) }
-                    KeyboardIconsSet.instance.loadIcons(ctx)
+                val entryName = selectedIcon?.let { ctx.resources.getResourceEntryName(it) }
+                if (entryName != null) {
+                    try {
+                        val newIcons = customIconNames.toMutableMap()
+                        newIcons[iconName] = entryName
+                        prefs.edit { putString(prefKey, Json.encodeToString(newIcons)) }
+                        KeyboardIconsSet.instance.loadIcons(ctx)
+                    } catch (_: Exception) { /* keep the old icons if they cannot be updated */ }
                 }
                 reloadItem(iconName)
             },

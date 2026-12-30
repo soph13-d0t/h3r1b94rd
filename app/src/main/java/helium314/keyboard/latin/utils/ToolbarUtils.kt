@@ -226,10 +226,10 @@ fun readCustomKeyCodes(prefs: SharedPreferences): EnumMap<ToolbarKey, Pair<Int?,
     val map = EnumMap<ToolbarKey, Pair<Int?, Int?>>(ToolbarKey::class.java)
     prefs.getString(Settings.PREF_TOOLBAR_CUSTOM_KEY_CODES, Defaults.PREF_TOOLBAR_CUSTOM_KEY_CODES)!!
         .split(";").forEach {
-            runCatching {
+            try {
                 val s = it.split(",")
                 map[ToolbarKey.valueOf(s[0])] = s[1].toIntOrNull() to s[2].toIntOrNull()
-            }
+            } catch (_: Exception) { /* skip malformed entry */ }
         }
     return map
 }

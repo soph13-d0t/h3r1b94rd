@@ -148,6 +148,9 @@ object LocaleUtils {
      * "cc" / region should be uppercase and language should be lowercase, this is automatically converted
      */
     @JvmStatic
+    // Locale constructors are deprecated in favor of the validating Locale.Builder/forLanguageTag, which reject
+    // input the constructors tolerate (e.g. unknown or malformed language/region strings coming from user layouts).
+    @Suppress("DEPRECATION")
     fun String.constructLocale(): Locale {
         synchronized(sLocaleCache) {
             sLocaleCache[this]?.let { return it }

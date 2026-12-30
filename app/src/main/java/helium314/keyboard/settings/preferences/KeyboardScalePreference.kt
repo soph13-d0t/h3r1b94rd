@@ -19,10 +19,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -118,31 +118,27 @@ private fun KeyboardScaleDialog(
                     }
                     variants.forEachIndexed { i, variant ->
                         val key = keys[i]
-                        var sliderPosition by remember { mutableFloatStateOf(prefs.getFloat(key, defaultValues[i])) }
+                        val sliderState = rememberSliderState(prefs.getFloat(key, defaultValues[i]), 0, range)
                         if (!done.contains(variant))
                             done[variant] = {
-                                if (sliderPosition == defaultValues[i])
+                                if (sliderState.value == defaultValues[i])
                                     prefs.edit { remove(key) }
                                 else
-                                    prefs.edit { putFloat(key, sliderPosition) }
+                                    prefs.edit { putFloat(key, sliderState.value) }
                             }
                         val forbiddenDimensions = dimensions.filterIndexed { index, _ -> !checked[index] }
                         val visible = variant.split(SPLIT).none { it in forbiddenDimensions }
                         // default animations make the dialog flash (see also DictionaryDialog)
                         AnimatedVisibility(visible, exit = fadeOut(), enter = fadeIn()) {
                             WithSmallTitle(variant.ifEmpty { stringResource(R.string.button_default) }) {
-                                Slider(
-                                    value = sliderPosition,
-                                    onValueChange = { sliderPosition = it },
-                                    valueRange = range,
-                                )
+                                Slider(state = sliderState, onValueChange = { })
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(positionString(sliderPosition))
-                                    TextButton({ sliderPosition = defaultValues[i] }) { Text(stringResource(R.string.button_default)) }
+                                    Text(positionString(sliderState.value))
+                                    TextButton({ sliderState.value = defaultValues[i] }) { Text(stringResource(R.string.button_default)) }
                                 }
                                 Spacer(Modifier.height(6.dp))
                             }

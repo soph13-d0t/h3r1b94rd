@@ -119,6 +119,7 @@ class KeyboardSwitcher private constructor() {
         else -> KeyboardSwitchState.OTHER
     }
 
+    @Suppress("DEPRECATION") // Activity.enableHardwareAcceleration() is always true since API 14, kept as the explicit source
     private fun initInternal(latinIme: LatinIME) {
         latinIME = latinIme
         richImm = RichInputMethodManager.getInstance()

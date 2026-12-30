@@ -167,6 +167,9 @@ object ContactsUtils {
 
     private val TAG = ContactsUtils::class.java.simpleName
     private const val MAX_CONTACT_NAMES = 500
+    // TIMES_CONTACTED/LAST_TIME_CONTACTED are deprecated and return 0 on modern Android, but the projection is kept
+    // because the columns are still used for ordering where a provider reports them
+    @Suppress("DEPRECATION")
     private val PROJECTION: Array<String> = arrayOf(
         BaseColumns._ID, ContactsContract.Contacts.DISPLAY_NAME,
         ContactsContract.Contacts.TIMES_CONTACTED, ContactsContract.Contacts.LAST_TIME_CONTACTED, ContactsContract.Contacts.IN_VISIBLE_GROUP

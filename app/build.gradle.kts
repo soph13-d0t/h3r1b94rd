@@ -150,7 +150,8 @@ dependencies {
     implementation("org.k3lp:k3lp-core:0.1.0")
 
     // test
-    testImplementation(kotlin("test"))
+    // kotlin("test") no longer pulls in the JUnit4 adapter since Kotlin 2.5, so name it explicitly
+    testImplementation(kotlin("test-junit"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.mockito:mockito-core:5.25.0")
     testImplementation("org.robolectric:robolectric:4.18.1")

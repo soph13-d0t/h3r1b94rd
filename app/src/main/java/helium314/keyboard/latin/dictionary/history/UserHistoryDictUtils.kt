@@ -36,7 +36,7 @@ object UserHistoryDictUtils {
         synchronized(sLangUserHistoryDictCache) {
             for (entry
             in sLangUserHistoryDictCache.entries) {
-                entry.value?.get()?.clear()
+                entry.value.get()?.clear()
             }
             sLangUserHistoryDictCache.clear()
             context.filesDir?.listFiles { it.name.startsWith(UserHistoryDictionary.NAME) }?.forEach {

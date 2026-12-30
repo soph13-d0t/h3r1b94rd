@@ -149,6 +149,7 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
      * View.
      * @see AccessibilityNodeInfoCompat
      */
+    @Suppress("DEPRECATION") // deprecated in androidx.core, but still the only way to describe the virtual tree
     override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfoCompat? {
         if (virtualViewId == UNDEFINED) {
             return null

@@ -207,11 +207,11 @@ class GestureDataDao(val db: Database) {
             var result = this
             exclusions.forEach { excludedWord ->
                 if (!result.contains(excludedWord, true)) return@forEach
-                runCatching {
+                try {
                     val data = json.decodeFromString<GestureData>(result)
                     val newData = data.copy(suggestions = data.suggestions.filterNot { excludedWord.equals(it.word, true) })
                     result = newData.toJsonWithChecksum()
-                }
+                } catch (_: Exception) { /* unparsable data, keep it as it is */ }
             }
             return result
         }

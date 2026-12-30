@@ -214,7 +214,7 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
     private fun saveCrashReports(uri: Uri) {
         val files = findCrashReports(false)
         if (files.isEmpty()) return
-        runCatching {
+        try {
             contentResolver.openOutputStream(uri)?.use {
                 val bos = BufferedOutputStream(it)
                 val z = ZipOutputStream(bos)
@@ -231,7 +231,7 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                     file.delete()
                 }
             }
-        }
+        } catch (_: Exception) { /* nothing we can do if the reports cannot be written */ }
     }
 
     companion object {

@@ -62,7 +62,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.input.PlatformImeOptions
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -283,6 +282,7 @@ private fun GestureDataEntry(
     onExcludeWord: () -> Unit,
 ) {
     var showDetails by remember { mutableStateOf(false) }
+    val javaLocale = LocalContext.current.resources.configuration.locales[0]
     val modifier = if (!anythingSelected)
         Modifier.combinedClickable(
             onClick = { showDetails = true },
@@ -304,7 +304,7 @@ private fun GestureDataEntry(
         val infos = listOfNotNull(
             DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM)
                 .format(Date(gestureDataInfo.timestamp)),
-            if (gestureDataInfo.activeMode) stringResource(R.string.gesture_data_active).decapitalize(Locale.current.platformLocale) else null,
+            if (gestureDataInfo.activeMode) stringResource(R.string.gesture_data_active).decapitalize(javaLocale) else null,
             if (gestureDataInfo.exported) stringResource(R.string.gesture_data_shared) else null
         ).joinToString(", ")
         CompositionLocalProvider(

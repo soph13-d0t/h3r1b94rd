@@ -444,7 +444,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 // adding can throw IllegalArgumentException: Unknown URL content://user_dictionary/words
                 // https://stackoverflow.com/q/41474623 https://github.com/AnySoftKeyboard/AnySoftKeyboard/issues/490
                 // apparently some devices don't have a dictionary? or it's just sporadic hiccups?
-                runCatching { UserDictionary.Words.addWord(userDict.mContext, word, 250, null, dictionaryGroup.locale) }
+                try {
+                    UserDictionary.Words.addWord(userDict.mContext, word, 250, null, dictionaryGroup.locale)
+                } catch (_: Exception) { /* nothing to add the word to, ignore */ }
             }
         }
     }
@@ -702,7 +704,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
 /** A group of dictionaries that work together for a single language. */
 private class DictionaryGroup(
-    val locale: Locale = Locale(""),
+    val locale: Locale = Locale.ROOT,
     private var mainDict: Dictionary? = null,
     subDicts: Map<String, ExpandableBinaryDictionary> = emptyMap(),
     context: Context? = null
