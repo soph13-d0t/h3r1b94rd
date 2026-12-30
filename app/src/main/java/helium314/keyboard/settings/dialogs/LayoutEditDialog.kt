@@ -25,18 +25,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.CloseIcon
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.getStringResourceOrName
-import helium314.keyboard.latin.utils.CloseIcon
+import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.settings.SettingsActivity
-import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.contentTextDirectionStyle
 import helium314.keyboard.settings.initPreview
-import helium314.keyboard.latin.utils.previewDark
+import helium314.keyboard.settings.layouts.VisualLayoutEditorDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -44,8 +45,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-// the error toast is raised from a coroutine, where no composition (and thus no stringResource) is available
-@Suppress("LocalContextGetResourceValueCall")
 @Composable
 fun LayoutEditDialog(
     onDismissRequest: () -> Unit,
@@ -57,42 +56,84 @@ fun LayoutEditDialog(
     isNameValid: ((String) -> Boolean)?
 ) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope { Dispatchers.IO }
     val startIsCustom = LayoutUtilsCustom.isCustomLayout(initialLayoutName)
-    var displayNameValue by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(
-            if (startIsCustom) LayoutUtilsCustom.getDisplayName(initialLayoutName)
-            else initialLayoutName.getStringResourceOrName("layout_", ctx)
-        ))
+    val initialDisplayName = if (startIsCustom) LayoutUtilsCustom.getDisplayName(initialLayoutName)
+        else initialLayoutName.getStringResourceOrName("layout_", ctx)
+    val initialContent = startContent ?: LayoutUtilsCustom.getLayoutFile(initialLayoutName, layoutType, ctx).readText()
+
+    val checkNameValid: (String) -> Boolean = { displayName ->
+        (startIsCustom && LayoutUtilsCustom.getLayoutName(displayName, layoutType, locale) == initialLayoutName)
+                || isNameValid?.let { it(LayoutUtilsCustom.getLayoutName(displayName, layoutType, locale)) } == true
     }
-    val nameValid = displayNameValue.text.isNotBlank()
-            && (
-                (startIsCustom && LayoutUtilsCustom.getLayoutName(displayNameValue.text, layoutType, locale) == initialLayoutName)
-                || isNameValid?.let { it(LayoutUtilsCustom.getLayoutName(displayNameValue.text, layoutType, locale)) } == true
-            )
+
+    val save: (displayName: String, content: String) -> Unit = { displayName, content ->
+        val newLayoutName = LayoutUtilsCustom.getLayoutName(displayName, layoutType, locale)
+        if (startIsCustom && initialLayoutName != newLayoutName) {
+            LayoutUtilsCustom.getLayoutFile(initialLayoutName, layoutType, ctx).delete()
+            SubtypeSettings.onRenameLayout(layoutType, initialLayoutName, newLayoutName, ctx)
+        }
+        LayoutUtilsCustom.getLayoutFile(newLayoutName, layoutType, ctx).writeText(content)
+        LayoutUtilsCustom.onLayoutFileChanged()
+        onEdited(newLayoutName)
+        (ctx.getActivity() as? SettingsActivity)?.prefChanged()
+        KeyboardSwitcher.getInstance().setThemeNeedsReload()
+    }
+
+    // null while the visual editor is shown, the layout content while the plain text editor is shown
+    var textEditorContent by rememberSaveable { mutableStateOf<String?>(null) }
+    val content = textEditorContent
+    if (content == null) {
+        VisualLayoutEditorDialog(
+            onDismissRequest = onDismissRequest,
+            layoutType = layoutType,
+            initialDisplayName = initialDisplayName,
+            initialContent = initialContent,
+            canEditName = isNameValid != null,
+            checkNameValid = checkNameValid,
+            onOpenTextEditor = { textEditorContent = it },
+            onSave = save,
+        )
+    } else {
+        TextLayoutEditor(
+            onDismissRequest = { textEditorContent = null },
+            onConfirmed = save,
+            initialDisplayName = initialDisplayName,
+            initialContent = content,
+            canEditName = isNameValid != null,
+            checkNameValid = checkNameValid,
+        )
+    }
+}
+
+// the error toast is raised from a coroutine, where no composition (and thus no stringResource) is available
+@Suppress("LocalContextGetResourceValueCall")
+@Composable
+private fun TextLayoutEditor(
+    onDismissRequest: () -> Unit,
+    onConfirmed: (displayName: String, content: String) -> Unit,
+    initialDisplayName: String,
+    initialContent: String,
+    canEditName: Boolean,
+    checkNameValid: (String) -> Boolean,
+) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope { Dispatchers.IO }
+    var displayNameValue by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(initialDisplayName))
+    }
+    val nameValid = displayNameValue.text.isNotBlank() && checkNameValid(displayNameValue.text)
 
     TextInputDialog(
         onDismissRequest = {
             errorJob?.cancel()
             onDismissRequest()
         },
-        onConfirmed = {
-            val newLayoutName = LayoutUtilsCustom.getLayoutName(displayNameValue.text, layoutType, locale)
-            if (startIsCustom && initialLayoutName != newLayoutName) {
-                LayoutUtilsCustom.getLayoutFile(initialLayoutName, layoutType, ctx).delete()
-                SubtypeSettings.onRenameLayout(layoutType, initialLayoutName, newLayoutName, ctx)
-            }
-            LayoutUtilsCustom.getLayoutFile(newLayoutName, layoutType, ctx).writeText(it)
-            LayoutUtilsCustom.onLayoutFileChanged()
-            onEdited(newLayoutName)
-            (ctx.getActivity() as? SettingsActivity)?.prefChanged()
-            KeyboardSwitcher.getInstance().setThemeNeedsReload()
-        },
+        onConfirmed = { onConfirmed(displayNameValue.text, it) },
         confirmButtonText = stringResource(R.string.save),
-        initialText = startContent ?: LayoutUtilsCustom.getLayoutFile(initialLayoutName, layoutType, ctx).readText(),
+        initialText = initialContent,
         singleLine = false,
         title = {
-            if (isNameValid == null)
+            if (!canEditName)
                 Text(displayNameValue.text)
             else
                 TextField(
