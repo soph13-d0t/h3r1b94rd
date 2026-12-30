@@ -33,6 +33,9 @@ No releases are published for this fork yet; build it yourself as described in [
     <li>can follow dynamic colors for Android 12+</li>
   </ul>
   <li>Customize keyboard <a href="layouts.md">layouts</a> (only available when disabling <i>use system languages</i>)</li>
+  <ul>
+    <li>visual layout builder: tap a key to change its label, shifted label, popup keys, width, style and visibility, reorder or add keys and rows, and pick ready-made special keys from a preset list</li>
+  </ul>
   <li>Customize special layouts, like symbols, number,  or functional key layout</li>
   <li>Multilingual typing</li>
   <li>Glide typing (<i>only with closed source library</i> ☹️)</li>
@@ -81,6 +84,7 @@ You can share your themes, layouts and dictionaries with other people:
   * there are theme collections available at [Star-Trowa/heliboard-themes](https://github.com/Star-Trowa/heliboard-themes) and [PickleHik3/droid-tings](https://github.com/PickleHik3/droid-tings)
 * Custom keyboard layouts are text files whose content you can edit, copy and share
   * this applies to main keyboard layouts and to special layouts adjustable in advanced settings
+  * the in-app editor has a visual layout builder, with a json mode for everything the canvas cannot express
   * see [layouts.md](layouts.md) for details
   * you can share custom layouts in a separate [discussion section](https://github.com/HeliBorg/HeliBoard/discussions/categories/custom-layout)
   * [Roccobot's Layout Maker](https://github.com/HeliBorg/HeliBoard/discussions/2494) is a browser-based editor for json layout files

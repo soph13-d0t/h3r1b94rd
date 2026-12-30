@@ -23,7 +23,9 @@ If the layout has exactly 2 keys in the bottom row, these keys will replace comm
 
 ## Json format
 * Normal json layout with [lenient](https://kotlinlang.org/api/kotlinx.serialization/kotlinx-serialization-json/kotlinx.serialization.json/-json-builder/is-lenient.html) parsing, and ignoring lines starting with `//`.
-  * For anything else than small changes and copy/pasting text the in-app editor is unsuitable. A proper text editor (e.g. Kate or Notepad++) can significantly simplify work on json files.
+  * The in-app editor opens a visual layout builder. Tap a key to edit its label, shifted label, popup keys, width, key style and visibility. Keys can be moved left and right, duplicated or deleted, and new keys or rows added; a preset list provides ready-made special keys (`esc`, `tab`, arrows, `ctrl`, `space`, `?123`, ...).
+  * Keys the builder does not understand keep their original json, so editing one key of a complex layout leaves the rest untouched.
+  * For anything the canvas cannot express, use the builder's json mode or the text editor button. A proper text editor (e.g. Kate or Notepad++) is still more convenient for large hand-written files.
   * Roccobot's Layout Maker is a browser-based editor for json layout files, see the [discussion section](https://github.com/HeliBorg/HeliBoard/discussions/2494).
 * Allows more flexibility than the simple format, e.g. changing keys depending on input type, shift state or layout direction
 * You can use character layouts from [FlorisBoard](https://github.com/florisboard/florisboard/blob/master/CONTRIBUTING.md#adding-the-layout)
