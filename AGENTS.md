@@ -8,14 +8,27 @@ Android keyboard (HeliBoard fork). Kotlin + Jetpack Compose settings UI, NDK for
 export JAVA_HOME=/home/openhands/jdk21
 export PATH=$JAVA_HOME/bin:/usr/local/bin:/usr/bin:/bin
 export ANDROID_HOME=/home/openhands/android-sdk   # also set sdk.dir in local.properties
-./gradlew :app:assembleDebug          # APK, ~4 min from clean
-./gradlew :app:testRunTestsUnitTest   # Robolectric unit tests, ~2 min
+./gradlew :app:assembleDebug          # APK, ~70 s clean with warm build cache, ~180 s cold
+./gradlew :app:assembleDebugNoMinify  # no R8: ~7 s for a one-file edit, bigger APK
+./gradlew :app:testRunTestsUnitTest   # Robolectric unit tests, ~2.5 min
 ```
 
 Non-standard test task name: the unit test task is `testRunTestsUnitTest` (not `testDebugUnitTest`).
 
 `XLinkTest` hits the network and fails intermittently when an external host returns 5xx. Re-run
 that single test before assuming a regression: `--tests 'helium314.keyboard.XLinkTest'`.
+
+### Build speed
+
+`gradle.properties` sets `org.gradle.jvmargs=-Xmx4096m`, `org.gradle.parallel`,
+`org.gradle.caching` and the configuration cache. Measured on the 4-core CI box (one Kotlin file
+changed between builds): clean `assembleDebug` 179 s → 67 s, incremental 59 s → 23 s,
+`assembleDebugNoMinify` incremental 7 s. The 1 GiB heap used previously caused GC thrash; R8 in
+the `debug` variant is the dominant cost of an incremental build, which is why the unminified
+variant exists for iteration. `touch` alone does not trigger a rebuild — Gradle hashes content.
+
+Toolchain packages (`sdkmanager`): `platform-tools`, `platforms;android-37.2`,
+`build-tools;37.0.0`, `ndk;30.0.16248370`; JDK 21 (Temurin) in `$JAVA_HOME`.
 
 ### NDK gotcha
 
