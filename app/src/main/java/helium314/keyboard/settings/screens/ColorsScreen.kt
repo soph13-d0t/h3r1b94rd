@@ -105,8 +105,10 @@ fun ColorsScreen(
         userColors, ctx, isNight, null
         )
         val allColors = KeyboardTheme.readUserAllColors(prefs, newThemeName.text, fallbackColors)
-        ColorType.entries.map {
-            ColorSetting(it.name, null, allColors[it] ?: it.default())
+        ColorType.entries.map { type ->
+            ColorSetting(type.name, null, allColors[type] ?: type.default()).apply {
+                displayName = stringResource(type.labelRes())
+            }
         }
     } else {
         val toDisplay = colorPrefsAndResIds.map { (colorName, resId) ->

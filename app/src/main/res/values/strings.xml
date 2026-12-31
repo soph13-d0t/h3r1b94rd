@@ -86,11 +86,15 @@
     <string name="abbreviation_unit_milliseconds">%s ms</string>
     <!-- Units abbreviation for the duration (minutes) -->
     <string name="abbreviation_unit_minutes">%s min</string>
+    <string name="abbreviation_unit_hours">%s h</string>
+    <string name="abbreviation_unit_days">%s d</string>
     <!-- The text that represents the current settings value is the system default -->
     <string name="settings_system_default">System default</string>
     <!-- The text that represents an unlimited delay -->
     <string name="settings_no_limit">No limit</string>
     <!-- Option name for enabling or disabling the use of names of people in Contacts for suggestion and correction -->
+    <string name="suggest_recent_screenshots">Suggest recent screenshots</string>
+    <string name="suggest_recent_screenshots_summary">Show a recent gallery screenshot in the suggestion strip. Requires full photo access.</string>
     <string name="use_contacts_dict">Look up contact names</string>
     <!-- Description for option enabling or disabling the use of names of people in Contacts for suggestion and correction -->
     <string name="use_contacts_dict_summary">Use names from Contacts for suggestions and corrections</string>
@@ -218,6 +222,7 @@
     <string name="clipboard_pinned">Pinned</string>
     <string name="clipboard_pin_mode_hint">Tap items to pin or unpin</string>
     <string name="clipboard_pin_mode_done">Done</string>
+    <string name="clipboard_single_column">Single-column clipboard history</string>
     <string name="clipboard_history_pinned_first">Show pinned items on top</string>
     <!-- Preferences item for extending the clipboard history to files (images or others) -->
     <string name="clipboard_history_files">Add images and other files to clipboard history</string>
@@ -241,6 +246,15 @@
     <string name="backup_restore_title">Backup and restore</string>
     <!-- Message for backup and restore dialog -->
     <string name="backup_restore_message">Save or load from file. Warning: restore will overwrite existing data</string>
+    <string name="backup_personal_dictionary">Personal dictionary (words and shortcuts)</string>
+    <string name="backup_personal_dictionary_summary">Restore adds missing entries and keeps existing words.</string>
+    <string name="backup_clipboard_history">Clipboard history</string>
+    <string name="backup_clipboard_history_summary">Unencrypted; includes pinned and recent clipboard items.</string>
+    <string name="backup_typing_history">Learned words and typing history</string>
+    <string name="backup_typing_history_summary">Unencrypted; includes learned words, typing history, and blacklists.</string>
+    <string name="personal_dictionary_unavailable">Personal dictionary unavailable. Enable the keyboard, or turn off the personal dictionary option.</string>
+    <string name="personal_dictionary_restore_failed">Unable to restore personal dictionary entries.</string>
+    <string name="personal_dictionary_rollback_failed">Some newly restored dictionary entries could not be removed.</string>
     <!-- Error message for backup -->
     <string name="backup_error">Backup error: %s</string>
     <!-- Error message for restore, %s is replaced by the error message -->
@@ -774,6 +788,7 @@ New dictionary:
     <!-- Theme name for darker theme (based on old border dark), todo: re-consider that stupid name -->
     <string name="theme_name_darker" tools:keep="@string/theme_name_darker">Darker</string>
     <!-- Theme name for black theme (based on old amoled black) -->
+    <string name="theme_name_pure_black">Pure black</string>
     <string name="theme_name_black" tools:keep="@string/theme_name_black">Black</string>
     <!-- Theme name for dynamic colors light theme -->
     <string name="theme_name_dynamic" tools:keep="@string/theme_name_dynamic">Dynamic colors</string>
@@ -971,6 +986,7 @@ New dictionary:
     <!-- Option to toggle the D-pad when swiping the spacebar -->
     <string name="space_swipe_toggle_dpad_entry">Toggle D-pad</string>
     <!-- Option to hide the keyboard when swiping the spacebar -->
+    <string name="space_swipe_tab_entry">Tab key</string>
     <string name="space_swipe_hide_keyboard_entry">Hide keyboard</string>
     <!-- Option to use touchpad when swiping the spacebar -->
     <string name="space_swipe_touchpad_mode_entry">Touchpad mode</string>
@@ -1429,4 +1445,5 @@ New dictionary:
     <string name="comma_toolbar_popups">Toolbar shortcuts on comma long press</string>
     <string name="show_numpad_key">Numpad key in symbols layout</string>
     <string name="same_as_letter_keys">Same as letter keys</string>
+    <string name="hide_keyboard">Hide keyboard</string>
 </resources>

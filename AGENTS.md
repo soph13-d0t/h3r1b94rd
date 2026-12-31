@@ -85,3 +85,23 @@ declared in `app/build.gradle.kts` (`ndkVersion`) and installs with
 * Known-failing unit tests return early when `BuildConfig.BUILD_TYPE == "runTests"`, so CI
   (`./gradlew testRunTestsUnitTest`) is green while `testDebugUnitTest` still reports the 5 failures
   described above.
+
+## KeliBoard ports
+
+Ported from the KeliBoard fork (`/workspace/project/KeliBoard`, tag `v5.1.0`):
+
+* Cheonjiin: `assets/layouts/main/korean_cheonjiin.json` (+ functional/number row variants) and
+  `event/HangulCombiner.kt`; `KeyboardBuilder`/`KeyboardParser` special-case the layout name.
+* Clipboard: retention slider with hour/day steps (`settings/preferences/ClipboardRetentionPreference.kt`;
+  `ClipboardDao.clearOldClips` treats `121` and `<= 0` as unlimited), single-column history
+  (`Settings.PREF_CLIPBOARD_SINGLE_COLUMN`, `clipboardColumnCount`), recent-screenshot suggestions
+  (`Settings.PREF_SUGGEST_RECENT_SCREENSHOTS`, MediaStore query + `ContentObserver` in
+  `ClipboardHistoryManager`, needs `READ_MEDIA_IMAGES`).
+* Themes: `KeyboardTheme.THEME_PURE_BLACK`; colour names come from `settings/screens/ColorLabels.kt`
+  (`ColorType.labelRes()` with `res/values*/strings_colors.xml`).
+* Toolbar key `ToolbarKey.HIDE_KEYBOARD` maps to `KeyCode.IME_HIDE_UI`; space swipe gained
+  `KeyboardActionListener.SwipeAction.TAB` (vertical list only, as upstream).
+* Backup/restore: extra zip entries for the personal dictionary (`latin/utils/PersonalDictionaryBackup.kt`),
+  clipboard database and typing history; restored files go through
+  `settings/preferences/BackupFileTransaction.kt` (snapshot, commit, rollback).
+* Not ported: voice dictation (`VoiceScreen.kt`, `WhisperNative`, `app/src/main/jni/whisper`).

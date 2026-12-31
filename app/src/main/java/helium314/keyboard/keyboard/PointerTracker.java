@@ -933,7 +933,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
 
     private boolean oneShotSwipe(KeyboardActionListener.SwipeAction swipeSetting) {
         return switch (swipeSetting) {
-            case NONE, TOGGLE_NUMPAD, TOGGLE_DPAD, HIDE_KEYBOARD -> true;
+            case NONE, TOGGLE_NUMPAD, TOGGLE_DPAD, HIDE_KEYBOARD, TAB -> true;
             default -> false;
         };
     }
