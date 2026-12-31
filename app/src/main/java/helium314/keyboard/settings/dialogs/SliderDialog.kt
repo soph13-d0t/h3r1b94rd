@@ -6,9 +6,12 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,13 +33,13 @@ fun SliderDialog(
     intermediateSteps: Int? = null,
     positionString: (@Composable (Float) -> String) = { it.toString() },
 ) {
-    val sliderState = rememberSliderState(initialValue, intermediateSteps ?: 0, range)
+    var sliderPosition by remember { mutableFloatStateOf(initialValue) }
 
     ThreeButtonAlertDialog(
         onDismissRequest = onDismissRequest,
         neutralButtonText = if (showDefault) stringResource(R.string.button_default) else null,
         onNeutral = { onDismissRequest(); onDefault() },
-        onConfirmed = { onDone(sliderState.value) },
+        onConfirmed = { onDone(sliderPosition) },
         modifier = modifier,
         title = title,
         content = {
@@ -44,12 +47,22 @@ fun SliderDialog(
                 LocalTextStyle provides MaterialTheme.typography.bodyLarge
             ) {
                 Column {
-                    Slider(
-                        state = sliderState,
-                        onValueChange = { },
-                        onValueChangeFinished = { onValueChanged(sliderState.value) },
-                    )
-                    Text(positionString(sliderState.value))
+                    if (intermediateSteps == null)
+                        Slider(
+                            value = sliderPosition,
+                            onValueChange = { sliderPosition = it },
+                            onValueChangeFinished = { onValueChanged(sliderPosition) },
+                            valueRange = range,
+                        )
+                    else
+                        Slider(
+                            value = sliderPosition,
+                            onValueChange = { sliderPosition = it },
+                            onValueChangeFinished = { onValueChanged(sliderPosition) },
+                            valueRange = range,
+                            steps = intermediateSteps
+                        )
+                    Text(positionString(sliderPosition))
                 }
             }
         },

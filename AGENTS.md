@@ -73,6 +73,17 @@ declared in `app/build.gradle.kts` (`ndkVersion`) and installs with
   and `InputLogicTest.insertLetterIntoWordHangulFails` fail in this image because of the ICU data available
   to Robolectric. They fail on unmodified `main` as well, so they are not regressions.
 
+## Compose sliders
+
+* With material3 (1.5.0 here) the `Slider(state = SliderState, onValueChange = ...)` overload does not
+  mutate the state itself: the thumb only moves if `onValueChange` writes the new value back
+  (`sliderState.value = it`). Passing `{}` makes the slider look dead. Use the value-based
+  `Slider(value = …, onValueChange = { value = it }, valueRange = …)` overload instead
+  (`settings/dialogs/SliderDialog.kt`, `settings/preferences/KeyboardScalePreference.kt`).
+* Preference rows that read a value from `prefs` must also collect
+  `(getActivity() as? SettingsActivity)?.prefChanged` to recompose after a change; see
+  `SwitchPreference` / `SliderPreference` / `ClipboardRetentionPreference`.
+
 ## Dependencies
 
 * Versions are declared inline in `app/build.gradle.kts`; the root `build.gradle.kts` pins AGP and the
