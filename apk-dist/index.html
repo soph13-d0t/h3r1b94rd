@@ -4,10 +4,15 @@
 <style>body{font-family:system-ui,sans-serif;margin:2rem;line-height:1.6}code{background:#eee;padding:2px 4px;border-radius:4px}</style>
 </head><body>
 <h1>h3r1b94rd 0.0.4</h1>
-<p>Version 0.0.4 (versionCode 4302), built from commit <code>689cfaa</code>.</p>
+<p>Version 0.0.4 (versionCode 4302), built from commit <code>3ad7999</code>.</p>
 <ul>
-<li><a href="h3r1b94rd_0.0.4-debug.apk">h3r1b94rd_0.0.4-debug.apk</a> (30.9 MB)</li>
+<li><a href="h3r1b94rd_0.0.4-debug.apk">h3r1b94rd_0.0.4-debug.apk</a> (37.4 MB, package <code>helium314.keyboard.latin.debug</code>)</li>
 <li><a href="h3r1b94rd_0.0.4-release.apk">h3r1b94rd_0.0.4-release.apk</a> (22.5 MB, signed)</li>
 </ul>
-<p>The release APK is signed with the debug key, so uninstall the previous build before installing it.</p>
+<p>Both APKs are signed with the debug key, so uninstall the previous build before installing another one.</p>
+<h2>Changes in this build</h2>
+<ul>
+<li>Settings sliders work again (clipboard retention time, clipboard size limit, keyboard height/scale). The old code passed an empty <code>onValueChange</code> to the state-based <code>Slider</code>, which never updated the thumb.</li>
+<li>Clipboard section: single-column history toggle, retention-time slider that refreshes after a change.</li>
+</ul>
 </body></html>
