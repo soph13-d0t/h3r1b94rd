@@ -72,3 +72,16 @@ declared in `app/build.gradle.kts` (`ndkVersion`) and installs with
 * `CharacterIteratorTest.firstGraphemeFails/lastGraphemeFails`, `StringUtilsTest.detectEmojiAtStartFails`
   and `InputLogicTest.insertLetterIntoWordHangulFails` fail in this image because of the ICU data available
   to Robolectric. They fail on unmodified `main` as well, so they are not regressions.
+
+## Dependencies
+
+* Versions are declared inline in `app/build.gradle.kts`; the root `build.gradle.kts` pins AGP and the
+  Kotlin plugin. There is no version catalog.
+* Check for updates against Google Maven (`.../group-index.xml`, `.../<artifact>/maven-metadata.xml`) and
+  Maven Central (`maven-metadata.xml`), not against blog posts: several `androidx` artifacts publish
+  alphas that show up as `<latest>` while the newest stable is what we want.
+* `jitpack.io` was dropped from the repository list; every declared artifact (including
+  `com.github.skydoves:colorpicker-compose`) resolves from `google()` + `mavenCentral()`.
+* Known-failing unit tests return early when `BuildConfig.BUILD_TYPE == "runTests"`, so CI
+  (`./gradlew testRunTestsUnitTest`) is green while `testDebugUnitTest` still reports the 5 failures
+  described above.

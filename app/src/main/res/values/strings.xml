@@ -1407,8 +1407,26 @@ New dictionary:
     <string name="layout_builder_vis_dpad">D-pad</string>
     <string name="layout_builder_vis_lang">Language key on</string>
     <string name="layout_builder_vis_emoji">Emoji key on</string>
+    <string name="layout_builder_vis_numpad">Numpad key on</string>
     <string name="layout_builder_vis_dpad_key">D-pad key on</string>
     <string name="layout_builder_complex_key_hint">This key uses an advanced selector. Untouched it is preserved verbatim; editing replaces it.</string>
     <string name="layout_builder_fix_json_first">Fix the JSON error before switching back to Visual mode.</string>
     <string name="layout_builder_text_editor">Text</string>
+
+    <string name="prefs_key_corner_radius">Key corner radius</string>
+    <string name="prefs_numpad_font_scale">Numpad font scale</string>
+    <string name="prefs_suggestion_font_scale">Suggestion text size</string>
+    <string name="prefs_suggestion_height_scale">Suggestion and toolbar height</string>
+    <string name="prefs_toolbar_side_padding">Toolbar side padding</string>
+    <string name="prefs_top_padding_scale">Extra space above keys</string>
+    <string name="prefs_horizontal_key_gap_scale">Horizontal key gap scale</string>
+    <string name="prefs_vertical_key_gap_scale">Vertical key gap scale</string>
+    <string name="prefs_vibrate_on_repeat">Vibrate on repeated keys</string>
+    <string name="prefs_simple_symbols_key">Use 123 on the symbols key</string>
+    <string name="period_longpress_timeout">Period key long-press delay</string>
+    <string name="toolbar_longpress_timeout">Toolbar long-press delay</string>
+    <string name="long_press_enter_for_clipboard">Clipboard shortcut on Enter</string>
+    <string name="comma_toolbar_popups">Toolbar shortcuts on comma long press</string>
+    <string name="show_numpad_key">Numpad key in symbols layout</string>
+    <string name="same_as_letter_keys">Same as letter keys</string>
 </resources>

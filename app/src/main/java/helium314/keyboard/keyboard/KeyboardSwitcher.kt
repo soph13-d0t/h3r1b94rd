@@ -161,6 +161,9 @@ class KeyboardSwitcher private constructor() {
         inputView.keyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         inputView.keyboardView.setKeyboardActionListener(latinIME.mKeyboardActionListener)
         inputView.root.outlineProvider = insetsUpdater
+        inputView.root.findViewById<View>(R.id.strip_container)?.let {
+            it.layoutParams.height = ResourceUtils.getSuggestionStripHeight(displayContext.resources)
+        }
 
         prefs.registerOnSharedPreferenceChangeListener(inputView.suggestionStripView)
         PointerTracker.switchTo(inputView.keyboardView)

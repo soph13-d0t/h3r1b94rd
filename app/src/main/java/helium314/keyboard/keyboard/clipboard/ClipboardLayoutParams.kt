@@ -25,9 +25,9 @@ class ClipboardLayoutParams(ctx: Context) {
         val defaultKeyboardWidth = ResourceUtils.getKeyboardWidth(ctx, sv)
 
         keyVerticalGap = (res.getFraction(R.fraction.config_key_vertical_gap_holo,
-            defaultKeyboardHeight, defaultKeyboardHeight) * sv.mKeyGapScale).toInt()
+            defaultKeyboardHeight, defaultKeyboardHeight) * sv.mVerticalKeyGapScale).toInt()
         keyHorizontalGap = (res.getFraction(R.fraction.config_key_horizontal_gap_holo,
-            defaultKeyboardWidth, defaultKeyboardWidth) * sv.mKeyGapScale).toInt()
+            defaultKeyboardWidth, defaultKeyboardWidth) * sv.mHorizontalKeyGapScale).toInt()
         val bottomPadding = (res.getFraction(R.fraction.config_keyboard_bottom_padding_holo,
                 defaultKeyboardHeight, defaultKeyboardHeight) * sv.mBottomPaddingScale).toInt()
         val topPadding = res.getFraction(R.fraction.config_keyboard_top_padding_holo,

@@ -245,7 +245,11 @@ object VisualLayoutCodec {
             branchKeys == listOf("symbols") -> {
                 val symbolsObj = element["symbols"] as? JsonObject
                 val nested = nestedKeys(symbolsObj)
-                if (symbolsObj != null && nested == listOf("dpadKeyEnabled")) {
+                if (symbolsObj != null && nested == listOf("numpadKeyEnabled")) {
+                    rule = VisualVisibilityRule.NUMPAD_KEY_ENABLED
+                    inner = symbolsObj["numpadKeyEnabled"] as? JsonObject
+                    complex = isSelector(inner)
+                } else if (symbolsObj != null && nested == listOf("dpadKeyEnabled")) {
                     rule = VisualVisibilityRule.DPAD_KEY_ENABLED
                     inner = symbolsObj["dpadKeyEnabled"] as? JsonObject
                     complex = isSelector(inner)
@@ -495,6 +499,9 @@ object VisualLayoutCodec {
         )
         VisualVisibilityRule.EMOJI_KEY_ENABLED -> selectorObject(
             "emojiKeyEnabled" to selectorObject("alphabet" to inner)
+        )
+        VisualVisibilityRule.NUMPAD_KEY_ENABLED -> selectorObject(
+            "symbols" to selectorObject("numpadKeyEnabled" to inner)
         )
         VisualVisibilityRule.DPAD_KEY_ENABLED -> selectorObject(
             "symbols" to selectorObject("dpadKeyEnabled" to inner)

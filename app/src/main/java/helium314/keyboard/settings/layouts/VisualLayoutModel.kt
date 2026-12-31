@@ -25,6 +25,7 @@ enum class VisualVisibilityRule {
     DPAD,
     LANGUAGE_KEY_ENABLED,
     EMOJI_KEY_ENABLED,
+    NUMPAD_KEY_ENABLED,
     DPAD_KEY_ENABLED,
 }
 
@@ -90,6 +91,7 @@ data class VisualKey(
         VisualVisibilityRule.DPAD -> boardState == VisualBoardState.DPAD
         VisualVisibilityRule.LANGUAGE_KEY_ENABLED -> boardState == VisualBoardState.ALPHABET
         VisualVisibilityRule.EMOJI_KEY_ENABLED -> boardState == VisualBoardState.ALPHABET
+        VisualVisibilityRule.NUMPAD_KEY_ENABLED -> boardState == VisualBoardState.SYMBOLS
         VisualVisibilityRule.DPAD_KEY_ENABLED -> boardState == VisualBoardState.SYMBOLS
     }
 

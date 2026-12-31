@@ -60,6 +60,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_THEME_COLORS = "theme_colors";
     public static final String PREF_THEME_COLORS_NIGHT = "theme_colors_night";
     public static final String PREF_THEME_KEY_BORDERS = "theme_key_borders";
+    public static final String PREF_KEY_CORNER_RADIUS = "key_corner_radius";
     public static final String PREF_THEME_DAY_NIGHT = "theme_auto_day_night";
     public static final String PREF_USER_COLORS_PREFIX = "user_colors_";
     public static final String PREF_USER_ALL_COLORS_PREFIX = "user_all_colors_";
@@ -72,6 +73,11 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_AUTO_CAP = "auto_cap";
     public static final String PREF_VIBRATE_ON = "vibrate_on";
     public static final String PREF_VIBRATE_IN_DND_MODE = "vibrate_in_dnd_mode";
+    public static final String PREF_VIBRATE_ON_REPEAT = "vibrate_on_repeat";
+    public static final String PREF_SIMPLE_SYMBOLS_KEY = "simple_symbols_key";
+    public static final String PREF_SUGGESTION_FONT_SCALE = "suggestion_font_scale";
+    public static final String PREF_SUGGESTION_HEIGHT_SCALE = "suggestion_height_scale";
+    public static final String PREF_TOOLBAR_SIDE_PADDING = "toolbar_side_padding";
     public static final String PREF_SOUND_ON = "sound_on";
     public static final String PREF_SUGGEST_EMOJIS = "suggest_emojis";
     public static final String PREF_INLINE_EMOJI_SEARCH = "inline_emoji_search";
@@ -94,6 +100,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_LANGUAGE_SWITCH_KEY = "language_switch_key";
     public static final String PREF_SHOW_EMOJI_KEY = "show_emoji_key";
     public static final String PREF_SHOW_DPAD_KEY = "show_dpad_key";
+    public static final String PREF_SHOW_NUMPAD_KEY = "show_numpad_key";
    public static final String PREF_VARIABLE_TOOLBAR_DIRECTION = "var_toolbar_direction";
     public static final String PREF_ADDITIONAL_SUBTYPES = "additional_subtypes";
     public static final String PREF_ENABLE_SPLIT_KEYBOARD = "split_keyboard";
@@ -106,12 +113,16 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_BOTTOM_PADDING_SCALE_PREFIX = "bottom_padding_scale";
     public static final String PREF_SIDE_PADDING_SCALE_PREFIX = "side_padding_scale";
     public static final String PREF_KEY_GAP_SCALE_PREFIX = "key_gap_scale";
+    public static final String PREF_HORIZONTAL_KEY_GAP_SCALE_PREFIX = "horizontal_key_gap_scale";
+    public static final String PREF_VERTICAL_KEY_GAP_SCALE_PREFIX = "vertical_key_gap_scale";
+    public static final String PREF_TOP_PADDING_SCALE_PREFIX = "top_padding_scale";
     public static final String PREF_FLOATING_HEIGHT_PREFIX = "floating_height";
     public static final String PREF_FLOATING_WIDTH_PREFIX = "floating_width";
     public static final String PREF_FLOATING_ENABLED_PREFIX = "floating_enabled";
     public static final String PREF_FLOATING_POS_X_PREFIX = "floating_pos_x";
     public static final String PREF_FLOATING_POS_Y_PREFIX = "floating_pos_y";
     public static final String PREF_FONT_SCALE = "font_scale";
+    public static final String PREF_NUMPAD_FONT_SCALE = "numpad_font_scale";
     public static final String PREF_HINT_FONT_SCALE = "hint_font_scale";
     public static final String PREF_EMOJI_FONT_SCALE = "emoji_font_scale";
     public static final String PREF_EMOJI_KEY_FIT = "emoji_key_fit";
@@ -133,6 +144,9 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_VIBRATION_DURATION_SETTINGS = "vibration_duration_settings";
     public static final String PREF_KEYPRESS_SOUND_VOLUME = "keypress_sound_volume";
     public static final String PREF_KEY_LONGPRESS_TIMEOUT = "key_longpress_timeout";
+    public static final String PREF_PERIOD_LONGPRESS_TIMEOUT = "period_longpress_timeout";
+    public static final String PREF_TOOLBAR_LONGPRESS_TIMEOUT = "toolbar_longpress_timeout";
+    public static final String PREF_LONG_PRESS_ENTER_FOR_CLIPBOARD = "long_press_enter_for_clipboard";
     public static final String PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY = "enable_emoji_alt_physical_key";
     public static final String PREF_ENABLE_HARDWARE_KEYBOARD = "enable_hardware_keyboard";
     public static final String PREF_GESTURE_PREVIEW_TRAIL = "gesture_preview_trail";
@@ -187,6 +201,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_AUTO_SHOW_TOOLBAR = "auto_show_toolbar";
     public static final String PREF_AUTO_HIDE_TOOLBAR = "auto_hide_toolbar";
     public static final String PREF_CLIPBOARD_TOOLBAR_KEYS = "clipboard_toolbar_keys";
+    public static final String PREF_COMMA_TOOLBAR_POPUPS = "comma_toolbar_popups";
     public static final String PREF_ABC_AFTER_EMOJI = "abc_after_emoji";
     public static final String PREF_ABC_AFTER_CLIP = "abc_after_clip";
     public static final String PREF_ABC_AFTER_SYMBOL_SPACE = "abc_after_symbol_space";
@@ -482,6 +497,34 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
         int index = SettingsKt.findIndexOfDefaultSetting(landscape, folded);
         float defaultValue = Defaults.PREF_KEY_GAP_SCALE[index];
         return prefs.getFloat(SettingsKt.createPrefKeyForBooleanSettings(PREF_KEY_GAP_SCALE_PREFIX, index, 2), defaultValue);
+    }
+
+    public static float readHorizontalKeyGapScale(SharedPreferences prefs, boolean landscape, boolean folded) {
+        return readAxisKeyGapScale(prefs, PREF_HORIZONTAL_KEY_GAP_SCALE_PREFIX, landscape, folded);
+    }
+
+    public static float readVerticalKeyGapScale(SharedPreferences prefs, boolean landscape, boolean folded) {
+        return readAxisKeyGapScale(prefs, PREF_VERTICAL_KEY_GAP_SCALE_PREFIX, landscape, folded);
+    }
+
+    private static float readAxisKeyGapScale(SharedPreferences prefs, String prefix, boolean landscape, boolean folded) {
+        int index = SettingsKt.findIndexOfDefaultSetting(landscape, folded);
+        // fall back to the shared gap scale until an axis is customized
+        return prefs.getFloat(SettingsKt.createPrefKeyForBooleanSettings(prefix, index, 2),
+                readKeyGapScale(prefs, landscape, folded));
+    }
+
+    public static float readTopPaddingScale(SharedPreferences prefs, boolean landscape, boolean folded) {
+        int index = SettingsKt.findIndexOfDefaultSetting(landscape, folded);
+        return prefs.getFloat(SettingsKt.createPrefKeyForBooleanSettings(PREF_TOP_PADDING_SCALE_PREFIX, index, 2), 0f);
+    }
+
+    /** corner radius in dp, or -1 when the theme default should be used */
+    public static int readKeyCornerRadiusDp(final SharedPreferences prefs) {
+        if (!prefs.contains(PREF_KEY_CORNER_RADIUS)) return -1;
+        final int value = prefs.getInt(PREF_KEY_CORNER_RADIUS, -1);
+        if (value < 0) return -1;
+        return Math.max(Defaults.KEY_CORNER_RADIUS_MIN_DP, Math.min(Defaults.KEY_CORNER_RADIUS_MAX_DP, value));
     }
 
     public static boolean readHasHardwareKeyboard(final Configuration conf) {

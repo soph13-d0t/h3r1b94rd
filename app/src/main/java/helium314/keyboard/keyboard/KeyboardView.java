@@ -6,6 +6,7 @@
 
 package helium314.keyboard.keyboard;
 
+import static helium314.keyboard.keyboard.KeyboardTheme.STYLE_HOLO;
 import static helium314.keyboard.keyboard.KeyboardTheme.STYLE_ROUNDED;
 
 import android.content.Context;
@@ -32,6 +33,9 @@ import helium314.keyboard.keyboard.internal.KeyDrawParams;
 import helium314.keyboard.keyboard.internal.KeyVisualAttributes;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.latin.R;
+import helium314.keyboard.latin.settings.SettingsValues;
+import helium314.keyboard.latin.common.ColorsKt;
+import androidx.core.util.TypedValueCompat;
 import helium314.keyboard.latin.common.ColorType;
 import helium314.keyboard.latin.common.Colors;
 import helium314.keyboard.latin.common.Constants;
@@ -105,7 +109,8 @@ public class KeyboardView extends View {
 
     public KeyboardView(final Context context, final AttributeSet attrs, final int defStyle) {
         super(context, attrs, defStyle);
-        mColors = Settings.getValues().mColors;
+        final SettingsValues settingsValues = Settings.getValues();
+        mColors = settingsValues.mColors;
 
         final TypedArray keyboardViewAttr = context.obtainStyledAttributes(attrs,
                 R.styleable.KeyboardView, defStyle, R.style.KeyboardView);
@@ -122,6 +127,20 @@ public class KeyboardView extends View {
             mActionKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND);
         else
             mActionKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.ACTION_KEY_BACKGROUND);
+        if (mColors.getHasKeyBorders()
+                && !STYLE_HOLO.equals(mColors.getThemeStyle())
+                && settingsValues.mKeyCornerRadiusPx >= 0f) {
+            final float radiusPx = settingsValues.mKeyCornerRadiusPx;
+            final float pillThresholdPx = TypedValueCompat.dpToPx(100f, getResources().getDisplayMetrics());
+            ColorsKt.applyKeyCornerRadius(mKeyBackground, radiusPx, pillThresholdPx);
+            ColorsKt.applyKeyCornerRadius(mSpacebarBackground, radiusPx, pillThresholdPx);
+            if (!STYLE_ROUNDED.equals(mColors.getThemeStyle())) {
+                ColorsKt.applyKeyCornerRadius(mFunctionalKeyBackground, radiusPx, pillThresholdPx);
+                if (!(this instanceof PopupKeysKeyboardView)) {
+                    ColorsKt.applyKeyCornerRadius(mActionKeyBackground, radiusPx, pillThresholdPx);
+                }
+            }
+        }
 
         mSpacebarIconWidthRatio = keyboardViewAttr.getFloat(
                 R.styleable.KeyboardView_spacebarIconWidthRatio, 1.0f);
@@ -191,10 +210,12 @@ public class KeyboardView extends View {
         mKeyDrawParams.updateParams(scaledKeySize, keyboard.mKeyVisualAttributes);
         invalidateAllKeys();
         requestLayout();
-        mFontSizeMultiplier = mKeyboard.mId.getElement().isEmojiLayout()
+        final KeyboardElement element = mKeyboard.mId.getElement();
+        mFontSizeMultiplier = element.isEmojiLayout()
                 // In the case of EmojiKeyFit, the size of emojis is taken care of by the size of the keys
                 ? (Settings.getValues().mEmojiKeyFit ? 1 : Settings.getValues().mFontSizeMultiplierEmoji)
-                : Settings.getValues().mFontSizeMultiplier;
+                : element == KeyboardElement.NUMPAD
+                        ? Settings.getValues().mFontSizeMultiplierNumpad : Settings.getValues().mFontSizeMultiplier;
         mHintFontSizeMultiplier = Settings.getValues().mHintFontSizeMultiplier;
     }
 

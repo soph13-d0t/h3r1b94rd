@@ -14,8 +14,8 @@ android {
         applicationId = "h3r1b94rd.keyboard"
         minSdk = 24
         targetSdk = 37
-        versionCode = 4301
-        versionName = "4.3-beta2"
+        versionCode = 4302
+        versionName = "0.0.4"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))

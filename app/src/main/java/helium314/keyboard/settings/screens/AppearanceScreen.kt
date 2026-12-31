@@ -20,6 +20,7 @@ import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
+import helium314.keyboard.latin.settings.createPrefKeyForBooleanSettings
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.getStringResourceOrName
@@ -79,14 +80,24 @@ fun AppearanceScreen(
             )
             Settings.PREF_SPLIT_SPACER_SCALE_PREFIX else null,
         if (prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS))
-            Settings.PREF_KEY_GAP_SCALE_PREFIX else null,
+            Settings.PREF_HORIZONTAL_KEY_GAP_SCALE_PREFIX else null,
+        if (prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS))
+            Settings.PREF_VERTICAL_KEY_GAP_SCALE_PREFIX else null,
+        if (prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
+            && prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) != KeyboardTheme.STYLE_HOLO)
+            Settings.PREF_KEY_CORNER_RADIUS else null,
+        Settings.PREF_TOP_PADDING_SCALE_PREFIX,
         Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
         Settings.PREF_BOTTOM_ROW_SCALE_PREFIX,
         Settings.PREF_BOTTOM_PADDING_SCALE_PREFIX,
         Settings.PREF_SIDE_PADDING_SCALE_PREFIX,
+        Settings.PREF_SUGGESTION_FONT_SCALE,
+        Settings.PREF_SUGGESTION_HEIGHT_SCALE,
+        Settings.PREF_TOOLBAR_SIDE_PADDING,
         Settings.PREF_SPACE_BAR_TEXT,
         SettingsWithoutKey.CUSTOM_FONT,
         Settings.PREF_FONT_SCALE,
+        Settings.PREF_NUMPAD_FONT_SCALE,
         if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)) Settings.PREF_HINT_FONT_SCALE else null,
         SettingsWithoutKey.CUSTOM_EMOJI_FONT,
         Settings.PREF_EMOJI_FONT_SCALE,
@@ -253,13 +264,43 @@ fun createAppearanceSettings(context: Context) = listOf(
             description = { "${(100 * it).toInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
-    Setting(context, Settings.PREF_KEY_GAP_SCALE_PREFIX, R.string.prefs_key_gap_scale) { setting ->
+    *listOf(
+        Settings.PREF_HORIZONTAL_KEY_GAP_SCALE_PREFIX to R.string.prefs_horizontal_key_gap_scale,
+        Settings.PREF_VERTICAL_KEY_GAP_SCALE_PREFIX to R.string.prefs_vertical_key_gap_scale,
+    ).map { (key, title) ->
+        Setting(context, key, title) { setting ->
+            val prefs = LocalContext.current.prefs()
+            KeyboardScalePreference(
+                name = setting.title,
+                baseKey = setting.key,
+                dimensions = listOf(stringResource(R.string.landscape), stringResource(R.string.folded)),
+                // until an axis is customized, it inherits the shared key gap scale
+                defaults = Array(4) { index -> prefs.getFloat(
+                    createPrefKeyForBooleanSettings(Settings.PREF_KEY_GAP_SCALE_PREFIX, index, 2),
+                    Defaults.PREF_KEY_GAP_SCALE[index]) },
+                range = 0.5f..2.5f,
+                description = { "${(100 * it).toInt()}%" }
+            ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+        }
+    }.toTypedArray(),
+    Setting(context, Settings.PREF_KEY_CORNER_RADIUS, R.string.prefs_key_corner_radius) { setting ->
+        val prefs = LocalContext.current.prefs()
+        SliderPreference(
+            name = setting.title,
+            key = setting.key,
+            default = Defaults.PREF_KEY_CORNER_RADIUS(prefs),
+            range = Defaults.KEY_CORNER_RADIUS_MIN_DP.toFloat()..Defaults.KEY_CORNER_RADIUS_MAX_DP.toFloat(),
+            stepSize = 1,
+            description = { "$it dp" },
+        ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_TOP_PADDING_SCALE_PREFIX, R.string.prefs_top_padding_scale) { setting ->
         KeyboardScalePreference(
             name = setting.title,
             baseKey = setting.key,
             dimensions = listOf(stringResource(R.string.landscape), stringResource(R.string.folded)),
-            defaults = Defaults.PREF_KEY_GAP_SCALE,
-            range = 0.5f..2.5f,
+            defaults = Defaults.PREF_TOP_PADDING_SCALE,
+            range = 0f..1f,
             description = { "${(100 * it).toInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
@@ -303,6 +344,18 @@ fun createAppearanceSettings(context: Context) = listOf(
             description = { "${(100 * it).toInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
+    *listOf(
+        Triple(Settings.PREF_SUGGESTION_FONT_SCALE, R.string.prefs_suggestion_font_scale, 0.75f..1.5f),
+        Triple(Settings.PREF_SUGGESTION_HEIGHT_SCALE, R.string.prefs_suggestion_height_scale, 0.75f..2f),
+        Triple(Settings.PREF_TOOLBAR_SIDE_PADDING, R.string.prefs_toolbar_side_padding, 0f..0.15f),
+    ).map { (key, title, range) ->
+        Setting(context, key, title) { setting ->
+            SliderPreference(name = setting.title, key = key,
+                default = if (key == Settings.PREF_TOOLBAR_SIDE_PADDING) 0f else 1f,
+                range = range, description = { "${(100 * it).toInt()}%" }
+            ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+        }
+    }.toTypedArray(),
     Setting(context, Settings.PREF_SPACE_BAR_TEXT, R.string.prefs_space_bar_text) {
         TextInputPreference(it, Defaults.PREF_SPACE_BAR_TEXT)
     },
@@ -314,6 +367,15 @@ fun createAppearanceSettings(context: Context) = listOf(
             name = setting.title,
             key = setting.key,
             default = Defaults.PREF_FONT_SCALE,
+            range = 0.5f..1.5f,
+            description = { "${(100 * it).toInt()}%" }
+        ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_NUMPAD_FONT_SCALE, R.string.prefs_numpad_font_scale) { setting ->
+        SliderPreference(
+            name = setting.title,
+            key = setting.key,
+            default = Defaults.PREF_NUMPAD_FONT_SCALE,
             range = 0.5f..1.5f,
             description = { "${(100 * it).toInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

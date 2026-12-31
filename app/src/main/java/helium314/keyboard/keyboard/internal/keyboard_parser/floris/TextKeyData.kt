@@ -96,6 +96,8 @@ sealed interface KeyData : AbstractKeyData {
         // todo: emoji and language switch popups should actually disappear depending on current layout (including functional keys)
         //  keys could be replaced with toolbar keys, but parsing needs to be adjusted (should happen anyway...)
         private fun getCommaPopupKeys(params: KeyboardParams): List<String> {
+            if (!Settings.getValues().mCommaToolbarPopups)
+                return if (shouldShowTldPopups(params)) listOf(",") else emptyList()
             val keys = mutableListOf<String>()
             if (!params.mId.deviceLocked)
                 keys.add("!icon/clipboard_normal_key|!code/key_clipboard")
@@ -222,9 +224,18 @@ sealed interface KeyData : AbstractKeyData {
                         popupKeys[i] = popupKeys[i].replace(n.toString(), (n - 1).toString())
                 }
             }
-            if (params.mId.element == KeyboardElement.CLIPBOARD_BOTTOM_ROW)
-                popupKeys.remove("!icon/clipboard_action_key|!code/key_clipboard")
+            if ((params.mId.element == KeyboardElement.CLIPBOARD_BOTTOM_ROW || !Settings.getValues().mLongPressEnterForClipboard)
+                && popupKeys.removeAll { it.endsWith("|!code/key_clipboard") }) {
+                decrementFixedColumnOrder(popupKeys)
+            }
             return SimplePopups(popupKeys)
+        }
+
+        private fun decrementFixedColumnOrder(popupKeys: MutableList<String>) {
+            val i = popupKeys.indexOfFirst { it.startsWith(Key.POPUP_KEYS_FIXED_COLUMN_ORDER) }
+            if (i < 0) return
+            val columns = popupKeys[i].substringAfter(Key.POPUP_KEYS_FIXED_COLUMN_ORDER).toIntOrNull() ?: return
+            popupKeys[i] = "${Key.POPUP_KEYS_FIXED_COLUMN_ORDER}${(columns - 1).coerceAtLeast(1)}"
         }
 
         fun String.replaceIconWithLabelIfNoDrawable(params: KeyboardParams): String {

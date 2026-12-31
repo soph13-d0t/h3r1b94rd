@@ -87,6 +87,13 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             }
         }
 
+        // add space above the completed keyboard without reducing any row height
+        if (!params.mId.element.isBottomRow && keysInRows.isNotEmpty()) {
+            val extraTop = (params.mBaseHeight.toFloat() / keysInRows.size *
+                    Settings.getValues().mTopPaddingScale.coerceIn(0f, 1f)).roundToInt()
+            params.mTopPadding += extraTop
+            params.mOccupiedHeight += extraTop
+        }
         return keysInRows
     }
 

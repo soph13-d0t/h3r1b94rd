@@ -951,5 +951,6 @@ private fun visibilityLabelRes(rule: VisualVisibilityRule): Int = when (rule) {
     VisualVisibilityRule.DPAD -> R.string.layout_builder_vis_dpad
     VisualVisibilityRule.LANGUAGE_KEY_ENABLED -> R.string.layout_builder_vis_lang
     VisualVisibilityRule.EMOJI_KEY_ENABLED -> R.string.layout_builder_vis_emoji
+    VisualVisibilityRule.NUMPAD_KEY_ENABLED -> R.string.layout_builder_vis_numpad
     VisualVisibilityRule.DPAD_KEY_ENABLED -> R.string.layout_builder_vis_dpad_key
 }

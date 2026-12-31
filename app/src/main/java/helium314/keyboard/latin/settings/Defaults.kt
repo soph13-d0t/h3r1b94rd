@@ -50,6 +50,18 @@ object Defaults {
     const val PREF_THEME_COLORS = KeyboardTheme.THEME_LIGHT
     const val PREF_THEME_COLORS_NIGHT = KeyboardTheme.THEME_DARK
     const val PREF_THEME_KEY_BORDERS = false
+    const val KEY_CORNER_RADIUS_MATERIAL_DP = 5
+    const val KEY_CORNER_RADIUS_ROUNDED_DP = 10
+    const val KEY_CORNER_RADIUS_MIN_DP = 0
+    const val KEY_CORNER_RADIUS_MAX_DP = 14
+    @JvmStatic
+    fun defaultKeyCornerRadiusDp(themeStyle: String?): Int = when (themeStyle) {
+        KeyboardTheme.STYLE_ROUNDED -> KEY_CORNER_RADIUS_ROUNDED_DP
+        else -> KEY_CORNER_RADIUS_MATERIAL_DP
+    }
+    @JvmStatic
+    fun PREF_KEY_CORNER_RADIUS(prefs: SharedPreferences): Int =
+        defaultKeyCornerRadiusDp(prefs.getString(Settings.PREF_THEME_STYLE, PREF_THEME_STYLE))
     @JvmField
     val PREF_THEME_DAY_NIGHT = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
     const val PREF_CUSTOM_ICON_NAMES = ""
@@ -57,6 +69,11 @@ object Defaults {
     const val PREF_AUTO_CAP = true
     const val PREF_VIBRATE_ON = false
     const val PREF_VIBRATE_IN_DND_MODE = false
+    const val PREF_VIBRATE_ON_REPEAT = true
+    const val PREF_SIMPLE_SYMBOLS_KEY = false
+    const val PREF_SUGGESTION_FONT_SCALE = 1f
+    const val PREF_SUGGESTION_HEIGHT_SCALE = 1f
+    const val PREF_TOOLBAR_SIDE_PADDING = 0f
     const val PREF_SOUND_ON = false
     const val PREF_SUGGEST_EMOJIS = true
     const val PREF_INLINE_EMOJI_SEARCH = true
@@ -80,6 +97,7 @@ object Defaults {
     const val PREF_LANGUAGE_SWITCH_KEY = "internal"
     const val PREF_SHOW_EMOJI_KEY = false
     const val PREF_SHOW_DPAD_KEY = true
+    const val PREF_SHOW_NUMPAD_KEY = true
     const val PREF_VARIABLE_TOOLBAR_DIRECTION = true
     const val PREF_ADDITIONAL_SUBTYPES = "de${Separators.SET}${ExtraValue.KEYBOARD_LAYOUT_SET}=MAIN:qwerty${Separators.SETS}" +
             "fr${Separators.SET}${ExtraValue.KEYBOARD_LAYOUT_SET}=MAIN:qwertz${Separators.SETS}" +
@@ -98,7 +116,9 @@ object Defaults {
     val PREF_SIDE_PADDING_SCALE = Array(8) { 0f }
     @JvmField
     val PREF_KEY_GAP_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
+    val PREF_TOP_PADDING_SCALE = Array(4) { 0f }
     const val PREF_FONT_SCALE = DEFAULT_SIZE_SCALE
+    const val PREF_NUMPAD_FONT_SCALE = DEFAULT_SIZE_SCALE
     const val PREF_HINT_FONT_SCALE = DEFAULT_SIZE_SCALE
     const val PREF_EMOJI_FONT_SCALE = DEFAULT_SIZE_SCALE
     const val PREF_EMOJI_KEY_FIT = true
@@ -121,6 +141,9 @@ object Defaults {
     const val PREF_VIBRATION_DURATION_SETTINGS = -1
     const val PREF_KEYPRESS_SOUND_VOLUME = -0.01f
     const val PREF_KEY_LONGPRESS_TIMEOUT = 300
+    const val PREF_PERIOD_LONGPRESS_TIMEOUT = 0 // inherit letter-key delay
+    const val PREF_TOOLBAR_LONGPRESS_TIMEOUT = 0 // inherit letter-key delay
+    const val PREF_LONG_PRESS_ENTER_FOR_CLIPBOARD = true
     const val PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY = true
     // supporting hardware keyboard still has a bunch of issues
     // crash https://github.com/HeliBorg/HeliBoard/issues/2047 (possibly fixed with b7cb95fc9da213c99d82e8833fb5f950f39d232e)
@@ -181,6 +204,7 @@ object Defaults {
     const val PREF_AUTO_SHOW_TOOLBAR = false
     const val PREF_AUTO_HIDE_TOOLBAR = false
     val PREF_CLIPBOARD_TOOLBAR_KEYS = defaultClipboardToolbarPref
+    const val PREF_COMMA_TOOLBAR_POPUPS = true
     const val PREF_ABC_AFTER_EMOJI = false
     const val PREF_ABC_AFTER_CLIP = false
     const val PREF_ABC_AFTER_SYMBOL_SPACE = true

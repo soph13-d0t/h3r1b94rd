@@ -21,6 +21,9 @@ import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.ClipboardHistoryEntry
 import helium314.keyboard.latin.ClipboardHistoryManager
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.applyKeyCornerRadius
+import helium314.keyboard.keyboard.KeyboardTheme
+import androidx.core.util.TypedValueCompat
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
 
@@ -217,7 +220,15 @@ class ClipboardAdapter(
                 setBackgroundResource(itemBackgroundId)
                 isHapticFeedbackEnabled = false
             }
-            Settings.getValues().mColors.setBackground(view, ColorType.KEY_BACKGROUND)
+            val settingsValues = Settings.getValues()
+            settingsValues.mColors.setBackground(view, ColorType.KEY_BACKGROUND)
+            if (settingsValues.mColors.hasKeyBorders
+                && settingsValues.mColors.themeStyle != KeyboardTheme.STYLE_HOLO
+                && settingsValues.mKeyCornerRadiusPx >= 0f
+            ) {
+                val pillThresholdPx = TypedValueCompat.dpToPx(100f, view.resources.displayMetrics)
+                applyKeyCornerRadius(view.background, settingsValues.mKeyCornerRadiusPx, pillThresholdPx)
+            }
             pinnedIconView = view.findViewById<ImageView>(R.id.clipboard_entry_pinned_icon).apply {
                 visibility = View.GONE
                 setImageResource(pinnedIconResId)

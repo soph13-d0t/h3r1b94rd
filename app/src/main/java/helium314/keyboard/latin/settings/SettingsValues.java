@@ -78,6 +78,7 @@ public class SettingsValues {
     public final boolean mSpaceForLangChange;
     public final boolean mShowsEmojiKey;
     public final boolean mShowsDpadKey;
+    public final boolean mShowsNumpadKey;
     public final boolean mVarToolbarDirection;
     public final boolean mUsePersonalizedDicts;
     public final boolean mUseDoubleSpacePeriod;
@@ -100,6 +101,16 @@ public class SettingsValues {
     public final int mOneHandedModeGravity;
     public final float mOneHandedModeScale;
     public final float mKeyGapScale;
+    public final boolean mVibrateOnRepeat;
+    public final boolean mSimpleSymbolsKey;
+    public final float mSuggestionFontScale;
+    public final float mSuggestionHeightScale;
+    public final float mToolbarSidePadding;
+    public final float mHorizontalKeyGapScale;
+    public final float mVerticalKeyGapScale;
+    public final float mTopPaddingScale;
+    public final int mKeyCornerRadiusDp;
+    public final float mKeyCornerRadiusPx;
     public final String mShowMorePopupKeys;
     public final List<String> mPopupKeyOrder;
     public final List<String> mPopupKeyHintOrder;
@@ -115,11 +126,15 @@ public class SettingsValues {
     public final int mGestureTrailFadeoutDuration;
     public final boolean mSlidingKeyInputPreviewEnabled;
     public final int mKeyLongpressTimeout;
+    public final int mPeriodLongpressTimeout;
+    public final int mToolbarLongpressTimeout;
+    public final boolean mLongPressEnterForClipboard;
     public final boolean mEnableEmojiAltPhysicalKey;
     public final boolean mEnableHardwareKeyboard;
     public final boolean mIsSplitKeyboardEnabled;
     public final float mSplitKeyboardSpacerRelativeWidth;
     public final boolean mQuickPinToolbarKeys;
+    public final boolean mCommaToolbarPopups;
     public final boolean mAddToPersonalDictionary;
     public final boolean mUseContactsDictionary;
     public final boolean mUseAppsDictionary;
@@ -140,6 +155,7 @@ public class SettingsValues {
     public final boolean mRemoveRedundantPopups;
     public final String mSpaceBarText;
     public final float mFontSizeMultiplier;
+    public final float mFontSizeMultiplierNumpad;
     public final float mHintFontSizeMultiplier;
     public final float mFontSizeMultiplierEmoji;
     public final boolean mEmojiKeyFit;
@@ -215,6 +231,7 @@ public class SettingsValues {
         mSpaceForLangChange = prefs.getBoolean(Settings.PREF_SPACE_TO_CHANGE_LANG, Defaults.PREF_SPACE_TO_CHANGE_LANG);
         mShowsEmojiKey = prefs.getBoolean(Settings.PREF_SHOW_EMOJI_KEY, Defaults.PREF_SHOW_EMOJI_KEY);
         mShowsDpadKey = prefs.getBoolean(Settings.PREF_SHOW_DPAD_KEY, Defaults.PREF_SHOW_DPAD_KEY);
+        mShowsNumpadKey = prefs.getBoolean(Settings.PREF_SHOW_NUMPAD_KEY, Defaults.PREF_SHOW_NUMPAD_KEY);
         mVarToolbarDirection = mToolbarMode != ToolbarMode.HIDDEN && prefs.getBoolean(Settings.PREF_VARIABLE_TOOLBAR_DIRECTION, Defaults.PREF_VARIABLE_TOOLBAR_DIRECTION);
         mUsePersonalizedDicts = prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, Defaults.PREF_KEY_USE_PERSONALIZED_DICTS);
         mUseDoubleSpacePeriod = prefs.getBoolean(Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD, Defaults.PREF_KEY_USE_DOUBLE_SPACE_PERIOD)
@@ -249,9 +266,13 @@ public class SettingsValues {
                 ? Math.min(Math.max((displayWidthDp - 600) / 600f + 0.15f, 0.15f), 0.35f) * Settings.readSplitSpacerScale(prefs, isLandscape, isFolded)
                 : 0f;
         mQuickPinToolbarKeys = mToolbarMode == ToolbarMode.EXPANDABLE && prefs.getBoolean(Settings.PREF_QUICK_PIN_TOOLBAR_KEYS, Defaults.PREF_QUICK_PIN_TOOLBAR_KEYS);
+        mCommaToolbarPopups = prefs.getBoolean(Settings.PREF_COMMA_TOOLBAR_POPUPS, Defaults.PREF_COMMA_TOOLBAR_POPUPS);
 
         // Compute other readable settings
         mKeyLongpressTimeout = prefs.getInt(Settings.PREF_KEY_LONGPRESS_TIMEOUT, Defaults.PREF_KEY_LONGPRESS_TIMEOUT);
+        mPeriodLongpressTimeout = prefs.getInt(Settings.PREF_PERIOD_LONGPRESS_TIMEOUT, Defaults.PREF_PERIOD_LONGPRESS_TIMEOUT);
+        mToolbarLongpressTimeout = prefs.getInt(Settings.PREF_TOOLBAR_LONGPRESS_TIMEOUT, Defaults.PREF_TOOLBAR_LONGPRESS_TIMEOUT);
+        mLongPressEnterForClipboard = prefs.getBoolean(Settings.PREF_LONG_PRESS_ENTER_FOR_CLIPBOARD, Defaults.PREF_LONG_PRESS_ENTER_FOR_CLIPBOARD);
         mKeypressVibrationDuration = prefs.getInt(Settings.PREF_VIBRATION_DURATION_SETTINGS, Defaults.PREF_VIBRATION_DURATION_SETTINGS);
         mKeypressSoundVolume = prefs.getFloat(Settings.PREF_KEYPRESS_SOUND_VOLUME, Defaults.PREF_KEYPRESS_SOUND_VOLUME);
         mEnableEmojiAltPhysicalKey = prefs.getBoolean(Settings.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY, Defaults.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY);
@@ -313,6 +334,18 @@ public class SettingsValues {
         mUseAppsDictionary = prefs.getBoolean(Settings.PREF_USE_APPS, Defaults.PREF_USE_APPS);
         mCustomNavBarColor = prefs.getBoolean(Settings.PREF_NAVBAR_COLOR, Defaults.PREF_NAVBAR_COLOR);
         mKeyGapScale = Settings.readKeyGapScale(prefs, isLandscape, isFolded);
+        mVibrateOnRepeat = prefs.getBoolean(Settings.PREF_VIBRATE_ON_REPEAT, Defaults.PREF_VIBRATE_ON_REPEAT);
+        mSimpleSymbolsKey = prefs.getBoolean(Settings.PREF_SIMPLE_SYMBOLS_KEY, Defaults.PREF_SIMPLE_SYMBOLS_KEY);
+        mSuggestionFontScale = Math.max(0.75f, Math.min(1.5f, prefs.getFloat(Settings.PREF_SUGGESTION_FONT_SCALE, Defaults.PREF_SUGGESTION_FONT_SCALE)));
+        mSuggestionHeightScale = Math.max(0.75f, Math.min(2f, prefs.getFloat(Settings.PREF_SUGGESTION_HEIGHT_SCALE, Defaults.PREF_SUGGESTION_HEIGHT_SCALE)));
+        mToolbarSidePadding = Math.max(0f, Math.min(0.15f, prefs.getFloat(Settings.PREF_TOOLBAR_SIDE_PADDING, Defaults.PREF_TOOLBAR_SIDE_PADDING)));
+        mHorizontalKeyGapScale = Settings.readHorizontalKeyGapScale(prefs, isLandscape, isFolded);
+        mVerticalKeyGapScale = Settings.readVerticalKeyGapScale(prefs, isLandscape, isFolded);
+        mTopPaddingScale = Settings.readTopPaddingScale(prefs, isLandscape, isFolded);
+        mKeyCornerRadiusDp = Settings.readKeyCornerRadiusDp(prefs);
+        mKeyCornerRadiusPx = mKeyCornerRadiusDp >= 0
+                ? TypedValueCompat.dpToPx(mKeyCornerRadiusDp, res.getDisplayMetrics())
+                : -1f;
         mSettingsValuesForSuggestion = new SettingsValuesForSuggestion(
                 mBlockPotentiallyOffensive,
                 prefs.getBoolean(Settings.PREF_GESTURE_SPACE_AWARE, Defaults.PREF_GESTURE_SPACE_AWARE)
@@ -335,6 +368,7 @@ public class SettingsValues {
         mRemoveRedundantPopups = prefs.getBoolean(Settings.PREF_REMOVE_REDUNDANT_POPUPS, Defaults.PREF_REMOVE_REDUNDANT_POPUPS);
         mSpaceBarText = prefs.getString(Settings.PREF_SPACE_BAR_TEXT, Defaults.PREF_SPACE_BAR_TEXT);
         mFontSizeMultiplier = prefs.getFloat(Settings.PREF_FONT_SCALE, Defaults.PREF_FONT_SCALE);
+        mFontSizeMultiplierNumpad = prefs.getFloat(Settings.PREF_NUMPAD_FONT_SCALE, Defaults.PREF_NUMPAD_FONT_SCALE);
         mHintFontSizeMultiplier = mShowsHints ? prefs.getFloat(Settings.PREF_HINT_FONT_SCALE, Defaults.PREF_HINT_FONT_SCALE) : 1;
         mFontSizeMultiplierEmoji = prefs.getFloat(Settings.PREF_EMOJI_FONT_SCALE, Defaults.PREF_EMOJI_FONT_SCALE);
         mEmojiKeyFit = prefs.getBoolean(Settings.PREF_EMOJI_KEY_FIT, Defaults.PREF_EMOJI_KEY_FIT);

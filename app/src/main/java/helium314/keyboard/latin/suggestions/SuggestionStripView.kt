@@ -95,6 +95,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         colors.setBackground(this, ColorType.STRIP_BACKGROUND)
         repeat(SuggestedWords.MAX_SUGGESTIONS) {
             val word = TextView(context, null, R.attr.suggestionWordStyle)
+            word.setTextSize(TypedValue.COMPLEX_UNIT_PX, word.textSize * Settings.getValues().mSuggestionFontScale)
             word.contentDescription = resources.getString(R.string.spoken_empty_suggestion)
             word.setOnClickListener(this)
             word.setOnLongClickListener(this)
@@ -306,6 +307,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        val sidePadding = (w * Settings.getValues().mToolbarSidePadding).toInt()
+        if (paddingLeft != sidePadding || paddingRight != sidePadding)
+            setPadding(sidePadding, paddingTop, sidePadding, paddingBottom)
         // Called by the framework when the size is known. Show the important notice if applicable.
         // This may be overridden by showing suggestions later, if applicable.
     }
@@ -541,9 +545,57 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private fun setupKey(view: ImageButton, colors: Colors) {
         view.setOnClickListener(this)
         view.setOnLongClickListener(this)
+        val longPressTimeout = Settings.getValues().mToolbarLongpressTimeout
+        if (longPressTimeout > 0) applyCustomLongPressTimeout(view, longPressTimeout)
         (view.layoutParams as LinearLayout.LayoutParams).weight = 1f
         colors.setColor(view, ColorType.TOOL_BAR_KEY)
         colors.setBackground(view, ColorType.STRIP_BACKGROUND)
+    }
+
+    // the framework long-press timeout is not configurable, so toolbar keys time the long press themselves
+    private fun applyCustomLongPressTimeout(view: View, timeoutMs: Int) {
+        view.isLongClickable = false
+        var longPressFired = false
+        var pendingLongPress: Runnable? = null
+        view.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    longPressFired = false
+                    v.isPressed = true
+                    val runnable = Runnable {
+                        longPressFired = true
+                        v.isPressed = false
+                        v.performLongClick()
+                    }
+                    pendingLongPress = runnable
+                    v.postDelayed(runnable, timeoutMs.toLong())
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val inside = event.x >= 0 && event.x <= v.width && event.y >= 0 && event.y <= v.height
+                    if (!inside && !longPressFired) {
+                        pendingLongPress?.let { v.removeCallbacks(it) }
+                        pendingLongPress = null
+                        v.isPressed = false
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    pendingLongPress?.let { v.removeCallbacks(it) }
+                    pendingLongPress = null
+                    v.isPressed = false
+                    if (!longPressFired) v.performClick()
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    pendingLongPress?.let { v.removeCallbacks(it) }
+                    pendingLongPress = null
+                    v.isPressed = false
+                    true
+                }
+                else -> false
+            }
+        }
     }
 
     companion object {
