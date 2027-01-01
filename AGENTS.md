@@ -46,6 +46,19 @@ the build directory holds an NDK path from an older environment. The path is cac
 declared in `app/build.gradle.kts` (`ndkVersion`) and installs with
 `sdkmanager "ndk;<version>"`.
 
+## Releasing
+
+`.github/workflows/release.yml` builds, signs and publishes a GitHub release when a `v*` tag is
+pushed. The tag must equal `v` + `versionName` (`v0.0.5` for `versionName = "0.0.5"`), otherwise the
+job fails before building. `workflow_dispatch` runs the same job but only uploads the signed APK as
+an artifact, which is how to test the signing path.
+
+Required repository secrets: `ANDROID_KEYSTORE_BASE64` (`base64 -w0 debug.keystore`),
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+Bump `versionCode`/`versionName` in `app/build.gradle.kts` before tagging, and update
+`apk-dist/index.html` if the in-repo download page is still used.
+
 ## Layouts
 
 * JSON layout files live in `app/src/main/assets/layouts/<type>/`.

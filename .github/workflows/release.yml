@@ -1,0 +1,103 @@
+name: Release
+
+# Push a tag like v0.0.6 (must match versionName in app/build.gradle.kts) to build,
+# sign and publish a GitHub release. workflow_dispatch only builds and uploads the
+# signed APK as a workflow artifact, so the signing path can be tested first.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      # GitHub-hosted runners ship the Android SDK; only the pinned NDK and build-tools are missing.
+      - name: Install NDK and build-tools
+        run: sdkmanager --install "ndk;30.0.16248370" "build-tools;37.0.0" "platforms;android-37.2"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Check tag matches versionName
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          set -eu
+          version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          echo "versionName=$version tag=${GITHUB_REF_NAME}"
+          if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match versionName $version"
+            exit 1
+          fi
+
+      - name: Check signing secrets
+        run: |
+          set -eu
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "$(eval echo \$"$name")" ]; then
+              echo "::error::repository secret ANDROID_$name is not set"
+              exit 1
+            fi
+          done
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build release APK
+        run: ./gradlew :app:testRunTestsUnitTest :app:assembleRelease
+
+      - name: Sign release APK
+        run: |
+          set -eu
+          keystore="$RUNNER_TEMP/release.keystore"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          apk=$(ls app/build/outputs/apk/release/*-release*.apk)
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          apksigner="$sdk/build-tools/37.0.0/apksigner"
+          "$apksigner" sign --ks "$keystore" --ks-pass "pass:$KEYSTORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" --ks-key-alias "$KEY_ALIAS" \
+            --out "$RUNNER_TEMP/$(basename "$apk")" "$apk"
+          "$apksigner" verify --print-certs "$RUNNER_TEMP/$(basename "$apk")"
+          sha256sum "$RUNNER_TEMP/$(basename "$apk")" > "$RUNNER_TEMP/$(basename "$apk").sha256"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: signed-release-apk
+          path: |
+            ${{ runner.temp }}/*.apk
+            ${{ runner.temp }}/*.sha256
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release create "$GITHUB_REF_NAME" \
+            "$RUNNER_TEMP"/*.apk "$RUNNER_TEMP"/*.sha256 \
+            --title "h3r1b94rd ${GITHUB_REF_NAME#v}" \
+            --generate-notes
+
+      - name: Archive reports for failed job
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: '*/build/reports'
+        if: ${{ failure() }}
