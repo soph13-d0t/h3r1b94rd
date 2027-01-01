@@ -29,7 +29,9 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      # GitHub-hosted runners ship the Android SDK; only the pinned NDK and build-tools are missing.
+      # Hosted runners have no cmdline-tools on PATH, so the action provides ANDROID_HOME + sdkmanager.
+      - uses: android-actions/setup-android@v4
+
       - name: Install NDK and build-tools
         run: sdkmanager --install "ndk;30.0.16248370" "build-tools;37.0.0" "platforms;android-37.2"
 
