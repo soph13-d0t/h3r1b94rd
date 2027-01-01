@@ -59,6 +59,18 @@ Required repository secrets: `KEYSTORE_BASE64` (`base64 -w0 debug.keystore`),
 Bump `versionCode`/`versionName` in `app/build.gradle.kts` before tagging, and update
 `apk-dist/index.html` if the in-repo download page is still used.
 
+## Dependency updates
+
+All coordinates are pinned directly in `app/build.gradle.kts` (no version catalog). To find newer
+versions, read `maven-metadata.xml` from `https://dl.google.com/android/maven2/<group path>/<artifact>/`
+for AndroidX/AGP and `https://repo1.maven.org/maven2/...` for the rest, then filter out
+`alpha|beta|rc|eap`. As of the last audit every declared dependency, the Gradle wrapper (9.9.4), AGP
+(9.5.3) and Kotlin (2.5.0) were already at the newest stable release.
+
+`robolectric.properties` pins the test SDK; it tracks `compileSdk` (currently 37). The
+`coreLibraryDesugaring` dependency was removed because desugaring is not enabled and the only
+`java.time` use (`Log.kt`) is guarded by `Build.VERSION.SDK_INT >= O`.
+
 ## Layouts
 
 * JSON layout files live in `app/src/main/assets/layouts/<type>/`.
