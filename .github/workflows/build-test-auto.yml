@@ -35,7 +35,7 @@ jobs:
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:
-          # Robolectric (sdk=36, see app/src/test/resources/robolectric.properties) needs Java 21+
+          # Robolectric (sdk=37, see app/src/test/resources/robolectric.properties) needs Java 21+
           java-version: '21'
           distribution: 'temurin'
 
