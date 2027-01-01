@@ -1,18 +1,20 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>h3r1b94rd 0.0.4</title>
+<title>h3r1b94rd 0.0.5</title>
 <style>body{font-family:system-ui,sans-serif;margin:2rem;line-height:1.6}code{background:#eee;padding:2px 4px;border-radius:4px}</style>
 </head><body>
-<h1>h3r1b94rd 0.0.4</h1>
-<p>Version 0.0.4 (versionCode 4302), built from commit <code>3ad7999</code>.</p>
+<h1>h3r1b94rd 0.0.5</h1>
+<p>Version 0.0.5 (versionCode 4303).</p>
 <ul>
-<li><a href="h3r1b94rd_0.0.4-debug.apk">h3r1b94rd_0.0.4-debug.apk</a> (37.4 MB, package <code>helium314.keyboard.latin.debug</code>)</li>
-<li><a href="h3r1b94rd_0.0.4-release.apk">h3r1b94rd_0.0.4-release.apk</a> (22.5 MB, signed)</li>
+<li><a href="h3r1b94rd_0.0.5-release.apk">h3r1b94rd_0.0.5-release.apk</a> (22.5 MB, package <code>h3r1b94rd.keyboard</code>) &mdash; recommended</li>
+<li><a href="h3r1b94rd_0.0.5-debug.apk">h3r1b94rd_0.0.5-debug.apk</a> (27.8 MB, package <code>h3r1b94rd.keyboard.debug</code>, installs next to the release build)</li>
 </ul>
-<p>Both APKs are signed with the debug key, so uninstall the previous build before installing another one.</p>
-<h2>Changes in this build</h2>
+<p><strong>Uninstall the previous version first.</strong> Both APKs are signed with a debug key, and the key
+changed in this build, so Android rejects an in-place update.</p>
+<h2>Changes in 0.0.5</h2>
 <ul>
-<li>Settings sliders work again (clipboard retention time, clipboard size limit, keyboard height/scale). The old code passed an empty <code>onValueChange</code> to the state-based <code>Slider</code>, which never updated the thumb.</li>
-<li>Clipboard section: single-column history toggle, retention-time slider that refreshes after a change.</li>
+<li>Settings sliders work again (clipboard retention time and size limit, key height and scale, gesture trail, vibration, sound volume, margins). The old code passed an empty <code>onValueChange</code> to the state-based <code>Slider</code>, which never updated the thumb.</li>
+<li>Clipboard section: retention-time row now refreshes right after a change; single-column history toggle present.</li>
+<li>Faster builds for development (larger Gradle heap, build cache, parallel execution).</li>
 </ul>
 </body></html>

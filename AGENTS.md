@@ -30,6 +30,14 @@ variant exists for iteration. `touch` alone does not trigger a rebuild — Gradl
 Toolchain packages (`sdkmanager`): `platform-tools`, `platforms;android-37.2`,
 `build-tools;37.0.0`, `ndk;30.0.16248370`; JDK 21 (Temurin) in `$JAVA_HOME`.
 
+Only `/workspace` survives between sessions. The toolchain therefore lives on the workspace volume:
+`/workspace/toolchain/{jdk21,android-sdk,gradle-home}` with symlinks
+`/home/openhands/{jdk21,android-sdk,.gradle}` pointing at it. After a container reset, recreate the
+symlinks (`ln -sfn ...`) instead of downloading the SDK again; `~/.android/debug.keystore` is not
+persisted, so regenerate it with `keytool -genkeypair -keystore ~/.android/debug.keystore -storepass
+android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname
+"CN=Android Debug,O=Android,C=US"` before signing a release APK.
+
 ### NDK gotcha
 
 If Gradle fails with `A problem occurred starting process 'command '/opt/android-sdk/ndk/.../ndk-build''`,
