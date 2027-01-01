@@ -53,8 +53,8 @@ pushed. The tag must equal `v` + `versionName` (`v0.0.5` for `versionName = "0.0
 job fails before building. `workflow_dispatch` runs the same job but only uploads the signed APK as
 an artifact, which is how to test the signing path.
 
-Required repository secrets: `ANDROID_KEYSTORE_BASE64` (`base64 -w0 debug.keystore`),
-`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+Required repository secrets: `KEYSTORE_BASE64` (`base64 -w0 debug.keystore`),
+`KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 Bump `versionCode`/`versionName` in `app/build.gradle.kts` before tagging, and update
 `apk-dist/index.html` if the in-repo download page is still used.
